@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>MIHVER · PIVOT</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #000;
+    color: #00FFCC;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+  #game {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    cursor: crosshair;
+  }
+  .hud {
+    position: fixed;
+    top: env(safe-area-inset-top, 16px);
+    left: 0; right: 0;
+    text-align: center;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .score {
+    font-size: 32px;
+    letter-spacing: 0.25em;
+    font-weight: 200;
+    color: #00FFCC;
+    text-shadow: 0 0 16px rgba(0,255,204,0.7);
+  }
+  .best {
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    opacity: 0.4;
+    margin-top: 4px;
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 10;
+  }
+  .overlay.show { display: flex; }
+  .title {
+    font-size: clamp(48px, 14vw, 112px);
+    letter-spacing: 0.4em;
+    font-weight: 100;
+    color: #00FFCC;
+    text-shadow: 0 0 32px rgba(0,255,204,0.8);
+    margin-left: 0.4em;
+  }
+  .subtitle {
+    font-size: 13px;
+    letter-spacing: 0.4em;
+    opacity: 0.6;
+    margin-top: 6px;
+  }
+  .hint {
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    opacity: 0.45;
+    margin-top: 36px;
+    line-height: 2;
+  }
+  .final {
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    opacity: 0.8;
+    margin-top: 12px;
+  }
+  button {
+    appearance: none;
+    background: transparent;
+    color: #00FFCC;
+    border: 1px solid #00FFCC;
+    padding: 14px 36px;
+    margin-top: 32px;
+    letter-spacing: 0.4em;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover, button:active {
+    background: #00FFCC;
+    color: #000;
+    box-shadow: 0 0 24px rgba(0,255,204,0.6);
+  }
+  .pulse {
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 0.85; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div class="hud" id="hud" hidden>
+    <div class="score" id="score">000</div>
+    <div class="best" id="best">BEST 000</div>
+  </div>
+
+  <div class="overlay show" id="menu">
+    <div class="title">MIHVER</div>
+    <div class="subtitle">PIVOT</div>
+    <div class="hint">
+      EKRANA DOKUN — ÇUBUĞUN MERKEZİNİ TAŞI<br>
+      ENGELLERDEN GEÇ
+    </div>
+    <button id="startBtn">BAŞLA</button>
+  </div>
+
+  <div class="overlay" id="gameover">
+    <div class="title" style="font-size: clamp(36px, 10vw, 80px);">SON</div>
+    <div class="final" id="finalScore">SKOR 0</div>
+    <div class="subtitle" id="finalBest">EN İYİ 0</div>
+    <button id="retryBtn">TEKRAR</button>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- DOM ----------
+  const canvas    = document.getElementById('game');
+  const ctx       = canvas.getContext('2d');
+  const hudEl     = document.getElementById('hud');
+  const scoreEl   = document.getElementById('score');
+  const bestEl    = document.getElementById('best');
+  const menuEl    = document.getElementById('menu');
+  const goEl      = document.getElementById('gameover');
+  const finalEl   = document.getElementById('finalScore');
+  const finalBest = document.getElementById('finalBest');
+  const startBtn  = document.getElementById('startBtn');
+  const retryBtn  = document.getElementById('retryBtn');
+
+  // ---------- Geometry / canvas ----------
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    dpr = Math.max(1, window.devicePixelRatio || 1);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width  = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    barLength = clamp(Math.min(W, H) * 0.25, 70, 220);
+  }
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('orientationchange', resize, { passive: true });
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  // ---------- Game state ----------
+  const STATE = { MENU: 'menu', PLAY: 'play', OVER: 'over' };
+  let state = STATE.MENU;
+
+  let elapsed   = 0;
+  let lastTime  = 0;
+  let score     = 0;
+  let best      = parseInt(localStorage.getItem('mihver_best') || '0', 10) || 0;
+
+  // Bar
+  const OMEGA0     = Math.PI;        // 180°/s
+  const SCROLL0    = 150;            // px/s
+  let pivot        = { x: 0, y: 0 };
+  let angle        = 0;
+  let omega        = OMEGA0;
+  let barLength    = 120;
+  let trail        = [];
+
+  // World
+  let obstacles      = [];
+  let scrollSpeed    = SCROLL0;
+  let spawnCooldown  = 0.8;
+  let firstTapHint   = true;
+
+  // ---------- Audio (WebAudio, lazy) ----------
+  let audioCtx = null;
+  function ensureAudio() {
+    if (audioCtx) return;
+    try {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (Ctor) audioCtx = new Ctor();
+    } catch (_) { audioCtx = null; }
+  }
+  function resumeAudio() {
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function tone({ freq = 220, freq2 = null, dur = 0.12, type = 'sine', gain = 0.12, attack = 0.005 }) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (freq2 !== null) o.frequency.exponentialRampToValueAtTime(Math.max(1, freq2), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+  const playTick = () => tone({ type: 'square',   freq: 90,  freq2: 45,  dur: 0.07, gain: 0.10 });
+  const playPass = (n) => tone({ type: 'sine',    freq: 260 + (n % 12) * 30, freq2: 520, dur: 0.18, gain: 0.10 });
+  const playFail = () => tone({ type: 'sawtooth', freq: 220, freq2: 40,  dur: 0.5,  gain: 0.18 });
+
+  // ---------- Geometry helpers ----------
+  function segSegIntersect(x1, y1, x2, y2, x3, y3, x4, y4) {
+    const d = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+    if (Math.abs(d) < 1e-9) return false;
+    const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / d;
+    const u = -((x1 - x2) * (y1 - y3) - (y1 - y2) * (x1 - x3)) / d;
+    return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+  }
+  function segRectIntersect(ax, ay, bx, by, rx, ry, rw, rh) {
+    if (ax >= rx && ax <= rx + rw && ay >= ry && ay <= ry + rh) return true;
+    if (bx >= rx && bx <= rx + rw && by >= ry && by <= ry + rh) return true;
+    const x2 = rx + rw, y2 = ry + rh;
+    return segSegIntersect(ax, ay, bx, by, rx,  ry,  x2,  ry)
+        || segSegIntersect(ax, ay, bx, by, x2,  ry,  x2,  y2)
+        || segSegIntersect(ax, ay, bx, by, x2,  y2,  rx,  y2)
+        || segSegIntersect(ax, ay, bx, by, rx,  y2,  rx,  ry);
+  }
+
+  // ---------- Game logic ----------
+  function reset() {
+    elapsed = 0;
+    score = 0;
+    omega = OMEGA0;
+    scrollSpeed = SCROLL0;
+    angle = -Math.PI / 2;
+    pivot = { x: W / 2, y: H * 0.62 };
+    obstacles = [];
+    trail = [];
+    spawnCooldown = 1.4;
+    firstTapHint = true;
+    updateScore();
+  }
+
+  function updateScore() {
+    scoreEl.textContent = String(score).padStart(3, '0');
+    bestEl.textContent  = 'BEST ' + String(best).padStart(3, '0');
+  }
+
+  function spawnObstacle() {
+    // Difficulty: gap shrinks with elapsed time but stays playable
+    const minGap = barLength * 1.35;
+    const maxGap = barLength * 2.2;
+    const tightening = clamp(elapsed / 60, 0, 0.5);
+    const gMin = minGap * (1 - tightening * 0.15);
+    const gMax = maxGap * (1 - tightening * 0.4);
+    const gapW = gMin + Math.random() * Math.max(20, gMax - gMin);
+    const gapX = 24 + Math.random() * Math.max(40, W - 48 - gapW);
+    obstacles.push({
+      y: -28,
+      h: 22,
+      gapX,
+      gapW,
+      passed: false,
+    });
+  }
+
+  function update(dt) {
+    if (state !== STATE.PLAY) return;
+
+    elapsed += dt;
+    // 5% increase per 10s, smooth
+    const ramp = 1 + 0.005 * elapsed;
+    omega       = OMEGA0  * ramp;
+    scrollSpeed = SCROLL0 * ramp;
+    angle += omega * dt;
+
+    // Spawn
+    spawnCooldown -= dt;
+    if (spawnCooldown <= 0) {
+      spawnObstacle();
+      const interval = clamp(1.5 - elapsed * 0.012, 0.75, 1.6);
+      spawnCooldown = interval;
+    }
+
+    // Move + cull
+    for (const ob of obstacles) ob.y += scrollSpeed * dt;
+    obstacles = obstacles.filter(ob => ob.y < H + 60);
+
+    // Bar endpoints
+    const half = barLength / 2;
+    const ca = Math.cos(angle), sa = Math.sin(angle);
+    const ax = pivot.x + ca * half;
+    const ay = pivot.y + sa * half;
+    const bx = pivot.x - ca * half;
+    const by = pivot.y - sa * half;
+
+    // Trail
+    trail.push({ ax, ay, bx, by, age: 0 });
+    for (const tr of trail) tr.age += dt;
+    if (trail.length > 24) trail.splice(0, trail.length - 24);
+    trail = trail.filter(tr => tr.age < 0.18);
+
+    // Collide / score
+    for (const ob of obstacles) {
+      const leftW  = ob.gapX;
+      const rightX = ob.gapX + ob.gapW;
+      const rightW = W - rightX;
+      const hit =
+        (leftW  > 0 && segRectIntersect(ax, ay, bx, by, 0,      ob.y, leftW,  ob.h)) ||
+        (rightW > 0 && segRectIntersect(ax, ay, bx, by, rightX, ob.y, rightW, ob.h));
+      if (hit) { gameOver(); return; }
+
+      if (!ob.passed && ob.y > pivot.y + 4) {
+        ob.passed = true;
+        score++;
+        updateScore();
+        playPass(score);
+      }
+    }
+  }
+
+  function draw() {
+    // Motion-blur fade
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle scan / horizon line through the pivot — minimal vibe
+    if (state === STATE.PLAY) {
+      ctx.strokeStyle = 'rgba(0, 255, 204, 0.05)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, pivot.y);
+      ctx.lineTo(W, pivot.y);
+      ctx.stroke();
+    }
+
+    // Obstacles
+    for (const ob of obstacles) {
+      const leftW  = ob.gapX;
+      const rightX = ob.gapX + ob.gapW;
+      const rightW = W - rightX;
+
+      ctx.fillStyle = '#F2F2F2';
+      if (leftW > 0)  ctx.fillRect(0, ob.y, leftW, ob.h);
+      if (rightW > 0) ctx.fillRect(rightX, ob.y, rightW, ob.h);
+
+      // Gap glow
+      const gradY = ob.y + ob.h / 2;
+      const grad = ctx.createLinearGradient(ob.gapX, gradY, rightX, gradY);
+      grad.addColorStop(0,   'rgba(0,255,204,0.0)');
+      grad.addColorStop(0.5, 'rgba(0,255,204,0.18)');
+      grad.addColorStop(1,   'rgba(0,255,204,0.0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(ob.gapX, ob.y, ob.gapW, ob.h);
+    }
+
+    if (state === STATE.PLAY || state === STATE.OVER) {
+      // Trail
+      ctx.lineCap = 'round';
+      for (const tr of trail) {
+        const a = 1 - tr.age / 0.18;
+        ctx.strokeStyle = `rgba(0,255,204,${(a * a) * 0.35})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(tr.ax, tr.ay);
+        ctx.lineTo(tr.bx, tr.by);
+        ctx.stroke();
+      }
+
+      // Bar
+      const half = barLength / 2;
+      const ca = Math.cos(angle), sa = Math.sin(angle);
+      const ax = pivot.x + ca * half, ay = pivot.y + sa * half;
+      const bx = pivot.x - ca * half, by = pivot.y - sa * half;
+
+      ctx.shadowColor = '#00FFCC';
+      ctx.shadowBlur  = 28;
+      ctx.strokeStyle = '#00FFCC';
+      ctx.lineWidth   = 6;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Pivot dot
+      ctx.fillStyle = '#FFFFFF';
+      ctx.shadowColor = '#FFFFFF';
+      ctx.shadowBlur  = 14;
+      ctx.beginPath();
+      ctx.arc(pivot.x, pivot.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // First-tap hint
+      if (state === STATE.PLAY && firstTapHint) {
+        ctx.fillStyle = 'rgba(0,255,204,0.45)';
+        ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.letterSpacing = '0.3em';
+        ctx.fillText('DOKUN', W / 2, H - 40);
+      }
+    }
+  }
+
+  function loop(t) {
+    if (!lastTime) lastTime = t;
+    const dt = Math.min(0.05, (t - lastTime) / 1000);
+    lastTime = t;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function startGame() {
+    ensureAudio();
+    resumeAudio();
+    reset();
+    state = STATE.PLAY;
+    menuEl.classList.remove('show');
+    goEl.classList.remove('show');
+    hudEl.hidden = false;
+  }
+
+  function gameOver() {
+    state = STATE.OVER;
+    playFail();
+    if (score > best) {
+      best = score;
+      try { localStorage.setItem('mihver_best', String(best)); } catch (_) {}
+    }
+    finalEl.textContent     = 'SKOR ' + score;
+    finalBest.textContent   = 'EN İYİ ' + best;
+    updateScore();
+    goEl.classList.add('show');
+  }
+
+  function setPivotFromEvent(clientX, clientY) {
+    if (state !== STATE.PLAY) return;
+    pivot = { x: clientX, y: clientY };
+    firstTapHint = false;
+    playTick();
+  }
+
+  // ---------- Input ----------
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    setPivotFromEvent(e.clientX, e.clientY);
+  });
+  // Block native gestures over the canvas
+  canvas.addEventListener('touchstart',  (e) => e.preventDefault(), { passive: false });
+  canvas.addEventListener('touchmove',   (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  startBtn.addEventListener('click', startGame);
+  retryBtn.addEventListener('click', startGame);
+
+  // Optional: space / tap-anywhere on menus also starts
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'Enter') {
+      if (state !== STATE.PLAY) startGame();
+    }
+  });
+
+  // ---------- Boot ----------
+  resize();
+  reset();
+  state = STATE.MENU;
+  updateScore();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
