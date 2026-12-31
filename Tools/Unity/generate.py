@@ -57,14 +57,14 @@ def texture(path):
 
 
 def material(path, base="#ffffff", alpha=1.0, smooth=0.0, metal=0.0, tex=None, normal_tex=None, normal=1.0,
-             emit=None, power=1.0, mode="opaque", unlit=False, cull=2, emission=False):
+             emit=None, power=1.0, mode="opaque", unlit=False, cull=2):
     keywords, queue, render = [], -1, "Opaque"
     if mode == "cutout":
         keywords.append("_ALPHATEST_ON")
         queue, render = 2450, "TransparentCutout"
     if normal_tex:
         keywords.append("_NORMALMAP")
-    if emit or emission:
+    if emit:
         keywords.append("_EMISSION")
     clear = mode == "transparent"
     if clear:
@@ -106,7 +106,7 @@ Material:
   m_Parent: {NONE}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:{valid}  m_InvalidKeywords: []
-  m_LightmapFlags: {2 if emit or emission else 4}
+  m_LightmapFlags: {2 if emit else 4}
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: {queue}
@@ -148,7 +148,7 @@ def materials():
     material(base / "Printed.mat", smooth=0.32)
     material(base / "Card.mat", smooth=0.45, mode="cutout")
     material(base / "Decal.mat", smooth=0.05, mode="transparent", alpha=0.85)
-    material(base / "Paint.mat", smooth=0.55, emission=True)
+    material(base / "Paint.mat", smooth=0.55, emit="#ffffff", power=0.35)
     material(base / "Glow.mat", mode="transparent", unlit=True, cull=0)
     material(base / "Ink.mat", "#17100c", smooth=0.6)
     material(base / "CardEdge.mat", "#efe6d0", smooth=0.2)

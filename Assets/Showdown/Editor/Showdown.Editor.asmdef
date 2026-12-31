@@ -1,0 +1,7 @@
+{
+    "name": "Showdown.Editor",
+    "rootNamespace": "Showdown.EditorTools",
+    "references": ["Showdown.Core", "Showdown.Game"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
