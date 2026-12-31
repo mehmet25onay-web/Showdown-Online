@@ -1,0 +1,56 @@
+{
+ "_aciklama": "Sahnenin isik ayarlari. Hem Unity sahnesi (Tools/Unity/generate.py) hem Blender onizlemesi (Tools/Art/scene.py) buradan okur.",
+ "fov": 55,
+ "sky_exposure": 3.0,
+ "ambient": {
+  "sky": [
+   0.56,
+   0.48,
+   0.4
+  ],
+  "equator": [
+   0.44,
+   0.35,
+   0.27
+  ],
+  "ground": [
+   0.26,
+   0.18,
+   0.12
+  ]
+ },
+ "sun": {
+  "color": [
+   1.0,
+   0.9,
+   0.76
+  ],
+  "intensity": 1.7,
+  "shadow": 0.85,
+  "euler": [
+   56,
+   -38,
+   0
+  ]
+ },
+ "lamp": {
+  "color": [
+   1.0,
+   0.82,
+   0.58
+  ],
+  "intensity": 760,
+  "height": 26,
+  "angle": 118,
+  "inner": 40
+ },
+ "probe": 1.0,
+ "post": {
+  "bloom": 0.35,
+  "bloom_threshold": 1.0,
+  "vignette": 0.22,
+  "exposure": 0.45,
+  "contrast": 0,
+  "saturation": 6
+ }
+}

@@ -1,0 +1,5 @@
+Kendi karakter modellerini buraya koy. Dosya adı karakterin adıyla aynı olmalı:
+
+  Rocker.fbx  Hawaii.fbx  Dede.fbx  Tuggo.fbx  Pilot.fbx  Profesor.fbx
+
+Dosya konunca oyun geçici goril yerine onu kullanır. Yapılışı: Docs/KARAKTERLER.md

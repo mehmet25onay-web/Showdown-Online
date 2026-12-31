@@ -1,0 +1,15 @@
+* text=auto
+*.cs text diff=csharp
+*.unity text eol=lf
+*.mat text eol=lf
+*.asset text eol=lf
+*.meta text eol=lf
+*.uss text eol=lf
+*.tss text eol=lf
+*.json text eol=lf
+*.png binary
+*.hdr binary
+*.fbx binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
