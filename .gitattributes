@@ -1,5 +1,6 @@
 * text=auto
 *.cs text diff=csharp
+*.bat text eol=crlf
 *.unity text eol=lf
 *.mat text eol=lf
 *.asset text eol=lf

@@ -21,12 +21,15 @@ namespace Showdown.EditorTools
     {
         const string ScenePath = "Assets/Showdown/Scenes/Showdown.unity";
         const string ReportPath = "Showdown-Denetim.txt";
+        const string ShotKey = "Showdown.Shot";
 
         /// <summary>Proje ilk açıldığında boş sahne yerine oyunun sahnesi gelsin.</summary>
         [InitializeOnLoadMethod]
         static void OnOpen()
         {
-            if (Application.isBatchMode || SessionState.GetBool("Showdown.Opened", false)) return;
+            if (Application.isBatchMode) return;
+            if (SessionState.GetBool(ShotKey, false)) EditorApplication.playModeStateChanged += TakeShot;
+            if (SessionState.GetBool("Showdown.Opened", false)) return;
             EditorApplication.delayCall += () =>
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -36,7 +39,29 @@ namespace Showdown.EditorTools
                 List<string> problems = Check(out _);
                 if (problems.Count == 0) Debug.Log("[Showdown] Proje sağlam. Play düğmesine basabilirsin.");
                 else Debug.LogWarning($"[Showdown] {problems.Count} sorun bulundu:\n{string.Join("\n", problems)}\n\nRapor için: Showdown > Projeyi Denetle");
+
+                // OYUNU-BASLAT.bat bu seçenekle açar: oyun kendiliğinden başlasın.
+                if (!Environment.GetCommandLineArgs().Contains("-showdownPlay") || SceneManager.GetActiveScene().path != ScenePath) return;
+                SessionState.SetBool(ShotKey, true);
+                EditorApplication.playModeStateChanged += TakeShot; // Oyuna girerken kod yeniden yüklenmiyorsa bu kalır, yükleniyorsa OnOpen yeniden bağlar.
+                EditorApplication.EnterPlaymode();
             };
+        }
+
+        /// <summary>Otomatik başlatılan oyundan birkaç saniye sonra bir ekran görüntüsü kaydeder; sorun bildirirken işe yarar.</summary>
+        static void TakeShot(PlayModeStateChange change)
+        {
+            if (change != PlayModeStateChange.EnteredPlayMode) return;
+            EditorApplication.playModeStateChanged -= TakeShot;
+            SessionState.SetBool(ShotKey, false);
+            double at = EditorApplication.timeSinceStartup + 6;
+            void Wait()
+            {
+                if (EditorApplication.timeSinceStartup < at) return;
+                EditorApplication.update -= Wait;
+                if (Application.isPlaying) ScreenCapture.CaptureScreenshot("Showdown-Ekran.png");
+            }
+            EditorApplication.update += Wait;
         }
 
         [MenuItem("Showdown/Oyun Sahnesini Aç", priority = 0)]

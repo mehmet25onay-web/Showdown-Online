@@ -8,6 +8,10 @@ Dev bir poker masasında geçen arsa, kart ve blöf oyunu. HTML sürümünün Un
 
 ## Açmak
 
+**Kolay yol (Windows):** [`OYUNU-BASLAT.bat`](OYUNU-BASLAT.bat) dosyasına çift tıkla. Projeyi indirir, Unity 6.3'ü bulur (yoksa sorup kurar) ve oyunu başlatır. Unity Hub'da oturum açmış olman gerekir.
+
+**Elle:**
+
 1. **Unity Hub > Installs > Install Editor** ile **Unity 6.3 LTS (6000.3.x)** kur. Başka sürümle açma.
 2. Projeyi indir. GitHub'da `claude/great-hamilton-nmnj16` dalını seç, **Code > Download ZIP** de ve klasöre çıkar (ya da GitHub Desktop ile bu dalı çek).
 3. **Unity Hub > Projects > Add > Add project from disk** ile klasörü seç ve aç. İlk açılış paketleri indirir ve dosyaları işler, bu yüzden uzun sürer.
