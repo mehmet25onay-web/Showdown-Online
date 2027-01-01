@@ -47,8 +47,8 @@ def main(packages, library):
         file.write_text(re.sub(r"static const uint (unity_RendererUserValue) = (.*);", r"#define \1 \2", file.read_text()))
         for name, code in re.findall(r'Name "(\w+)".*?HLSLPROGRAM(.*?)ENDHLSL', text, re.S):
             stages = dict(re.findall(r"#pragma (vertex|fragment) (\w+)", code))
-            # Her "multi_compile" seçeneği kapalı ve açık denenir.
-            keys = [k for line in re.findall(r"#pragma multi_compile_(?:vertex|fragment) (.*)", code) for k in line.split() if k != "_"]
+            # Her anahtar kapalı ve açık denenir.
+            keys = [k for line in re.findall(r"#pragma (?:multi_compile|shader_feature)\w* (.*)", code) for k in line.split() if k != "_"]
             for extra in [[]] + [[k] for k in keys]:
                 for stage, entry in stages.items():
                     r = sp.spCreateCompileRequest(session)

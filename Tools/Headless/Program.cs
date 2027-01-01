@@ -189,6 +189,8 @@ static class Program
         int seed = int.Parse(args[2]);
         var wanted = args.Skip(3).ToList();
         if (wanted.Remove("giris")) { for (int i = 0; i < 40; i++) World.Step(1 / 30f); Dump(folder, "giris"); }
+        foreach (string sub in new[] { "ayarlar", "kurallar" })
+            if (wanted.Remove(sub)) { Find(sub.ToUpperInvariant()).Click(); World.Step(1 / 30f); Dump(folder, sub); Find("TAMAM").Click(); World.Step(1 / 30f); }
         if (wanted.Remove("kurulum")) { Find("OYNA").Click(); World.Step(1 / 30f); Dump(folder, "kurulum"); }
         if (wanted.Count == 0) return 0;
 

@@ -1,7 +1,7 @@
 """Oyunun C# kodunun kurduğu sahneyi (Tools/Headless "kare" dökümü) Blender'da render eder.
 
-Işık değerleri Unity sahnesiyle aynı dosyadan (look.json) gelir; gölgelendirme Unity'ye yaklaşık olarak
-benzetilir. Kesin görüntü değil, yerleşim ve renk kontrolü içindir.
+Işık değerleri Unity sahnesiyle aynı dosyadan (look.json) gelir ve boya hesabı Toon.shader ile aynıdır.
+Yine de Unity'nin kendi görüntüsü değildir; yerleşim ve renk kontrolü içindir.
 
     python Tools/Art/scene.py dokum.json cikti.png [genişlik] [örnek]
 """
@@ -52,95 +52,44 @@ def load_model(name, cache={}):
 
 
 def base_material(node, cache={}):
+    """Resources/Base malzemeleri: kodun çalışırken doku ya da renk verdikleri."""
     key = json.dumps([node["mat"], node["tex"], node["color"]])
     if key in cache:
         return cache[key]
-    mat = bpy.data.materials.new("base")
+    if node["mat"] != "Glow":
+        spec = dict(kit.SPEC[node["mat"]])
+        if node["mat"] == "Paint":
+            spec["color"] = "#%02x%02x%02x" % tuple(int(c * 255) for c in node["color"][:3])
+            spec["shade"] = "#%02x%02x%02x" % tuple(int(c * s * 255) for c, s in zip(node["color"], LOOK["toon"]["paint_shade"]))
+        cache[key] = kit.toon_material(node["mat"], spec, node["tex"] or None)
+        return cache[key]
+    mat = cache[key] = bpy.data.materials.new("glow")
     mat.use_nodes = True
     n, l = mat.node_tree.nodes, mat.node_tree.links
-    bsdf = next(x for x in n if x.type == "BSDF_PRINCIPLED")
-    lin = [kit.linear("#%02x%02x%02x" % tuple(int(c * 255) for c in node["color"][:3]))][0]
-    kind = node["mat"]
-    bsdf.inputs["Base Color"].default_value = (*lin, 1)
-    bsdf.inputs["Roughness"].default_value = {"Card": 0.55, "Printed": 0.68, "Paint": 0.45, "Ink": 0.4}.get(kind, 0.8)
-    if kind == "Ink":
-        bsdf.inputs["Base Color"].default_value = (*kit.linear("#17100c"), 1)
-    if kind == "CardEdge":
-        bsdf.inputs["Base Color"].default_value = (*kit.linear("#efe6d0"), 1)
-    if kind == "Paint":
-        bsdf.inputs["Emission Color"].default_value = (*lin, 1)
-        bsdf.inputs["Emission Strength"].default_value = 0.35
-    if node["tex"]:
-        img = n.new("ShaderNodeTexImage")
-        img.image = bpy.data.images.load(node["tex"], check_existing=True)
-        l.new(img.outputs["Color"], bsdf.inputs["Base Color"])
-        if kind in ("Card", "Decal"):
-            l.new(img.outputs["Alpha"], bsdf.inputs["Alpha"])
-    if kind == "Glow":
-        emit, clear, mix = n.new("ShaderNodeEmission"), n.new("ShaderNodeBsdfTransparent"), n.new("ShaderNodeMixShader")
-        emit.inputs["Color"].default_value = (*lin, 1)
-        mix.inputs["Fac"].default_value = node["color"][3]
-        l.new(clear.outputs[0], mix.inputs[1])
-        l.new(emit.outputs[0], mix.inputs[2])
-        l.new(mix.outputs[0], next(x for x in n if x.type == "OUTPUT_MATERIAL").inputs["Surface"])
-    cache[key] = mat
+    n.clear()
+    emit, clear, mix, out = (n.new("ShaderNode" + k) for k in ("Emission", "BsdfTransparent", "MixShader", "OutputMaterial"))
+    emit.inputs["Color"].default_value = (*kit.linear("#%02x%02x%02x" % tuple(int(c * 255) for c in node["color"][:3])), 1)
+    mix.inputs["Fac"].default_value = node["color"][3]
+    l.new(clear.outputs[0], mix.inputs[1])
+    l.new(emit.outputs[0], mix.inputs[2])
+    l.new(mix.outputs[0], out.inputs["Surface"])
     return mat
 
 
-def lights():
-    scene = bpy.context.scene
-    sun, lamp = LOOK["sun"], LOOK["lamp"]
-    d = bpy.data.lights.new("sun", "SUN")
-    d.energy, d.color, d.angle = sun["intensity"] * math.pi, [kit.linear("#%02x%02x%02x" % tuple(int(c * 255) for c in sun["color"]))][0], 0.03
-    o = bpy.data.objects.new("sun", d)
-    rx, ry = math.radians(sun["euler"][0]), math.radians(sun["euler"][1])
-    fwd = b3((math.sin(ry) * math.cos(rx), -math.sin(rx), math.cos(ry) * math.cos(rx)))
-    o.rotation_euler = fwd.to_track_quat("-Z", "Y").to_euler()
-    scene.collection.objects.link(o)
-    d = bpy.data.lights.new("lamp", "SPOT")
-    d.energy, d.color = lamp["intensity"] * 4 * math.pi ** 2, kit.linear("#%02x%02x%02x" % tuple(int(c * 255) for c in lamp["color"]))
-    d.spot_size, d.spot_blend, d.shadow_soft_size, d.use_shadow = math.radians(lamp["angle"]), 0.6, 1.5, False
-    o = bpy.data.objects.new("lamp", d)
-    o.location = (0, 0, lamp["height"])
-    scene.collection.objects.link(o)
-
-    # Dolaylı ışık: dağınık yüzeylere üç renkli ortam, parlaklara odanın yansıması, kameraya oda.
+def room():
+    """Oda resmi yalnızca arka planda görünür, hiçbir şeyi aydınlatmaz."""
     w = bpy.data.worlds.new("w")
-    scene.world = w
+    bpy.context.scene.world = w
     w.use_nodes = True
     n, l = w.node_tree.nodes, w.node_tree.links
-    out = next(x for x in n if x.type == "OUTPUT_WORLD")
-    coord, mapping, env = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeMapping"), n.new("ShaderNodeTexEnvironment")
-    env.image = bpy.data.images.load(str(kit.ART / "Environment/room.hdr"))
+    coord, mapping, env, path = (n.new("ShaderNode" + k) for k in ("TexCoord", "Mapping", "TexEnvironment", "LightPath"))
+    env.image = bpy.data.images.load(str(kit.ART / "Environment/room.png"))
     mapping.inputs["Rotation"].default_value[2] = math.pi
     l.new(coord.outputs["Generated"], mapping.inputs["Vector"])
     l.new(mapping.outputs["Vector"], env.inputs["Vector"])
-    room = n.new("ShaderNodeBackground")
-    l.new(env.outputs["Color"], room.inputs["Color"])
-    path = n.new("ShaderNodeLightPath")
-    strength = n.new("ShaderNodeMath")
-    strength.operation = "MULTIPLY_ADD"
-    l.new(path.outputs["Is Glossy Ray"], strength.inputs[0])
-    strength.inputs[1].default_value = LOOK["sky_exposure"] * (LOOK["probe"] - 1)
-    strength.inputs[2].default_value = LOOK["sky_exposure"]
-    l.new(strength.outputs[0], room.inputs["Strength"])
-    sep, ramp, amb = n.new("ShaderNodeSeparateXYZ"), n.new("ShaderNodeValToRGB"), n.new("ShaderNodeBackground")
-    l.new(coord.outputs["Generated"], sep.inputs[0])
-    remap = n.new("ShaderNodeMath")
-    remap.operation = "MULTIPLY_ADD"
-    remap.inputs[1].default_value = remap.inputs[2].default_value = 0.5
-    l.new(sep.outputs["Z"], remap.inputs[0])
-    l.new(remap.outputs[0], ramp.inputs[0])
-    e = ramp.color_ramp.elements
-    lin = lambda c: (*kit.linear("#%02x%02x%02x" % tuple(int(x * 255) for x in c)), 1)
-    e[0].color, e[1].color = lin(LOOK["ambient"]["ground"]), lin(LOOK["ambient"]["sky"])
-    e.new(0.5).color = lin(LOOK["ambient"]["equator"])
-    l.new(ramp.outputs["Color"], amb.inputs["Color"])
-    mix = n.new("ShaderNodeMixShader")
-    l.new(path.outputs["Is Diffuse Ray"], mix.inputs["Fac"])
-    l.new(room.outputs[0], mix.inputs[1])
-    l.new(amb.outputs[0], mix.inputs[2])
-    l.new(mix.outputs[0], out.inputs["Surface"])
+    back = next(x for x in n if x.type == "BACKGROUND")
+    l.new(env.outputs["Color"], back.inputs["Color"])
+    l.new(path.outputs["Is Camera Ray"], back.inputs["Strength"])
 
 
 def build(data):
@@ -177,9 +126,8 @@ def build(data):
 
 
 def tonemap(img, flat=False):
-    """URP'nin ACES eğrisi (Hill yaklaşımı) ve hafif ışıma, kontrast, doygunluk. flat: ışıma ve köşe karartması yok."""
+    """Hafif ışıma ve köşe karartması; renkler çizildiği gibi kalır. flat: yalnızca sRGB'ye çevirir."""
     p = LOOK["post"]
-    img = img * 2 ** p["exposure"]
     glow = np.maximum(img - p["bloom_threshold"], 0)
     for size in () if flat else (4, 12, 36):
         k = np.exp(-np.arange(-size * 2, size * 2 + 1) ** 2 / (2 * size ** 2))
@@ -187,14 +135,7 @@ def tonemap(img, flat=False):
         b = np.apply_along_axis(lambda r: np.convolve(r, k, "same"), 0, np.minimum(glow, 20))
         b = np.apply_along_axis(lambda r: np.convolve(r, k, "same"), 1, b)
         img = img + b * p["bloom"] / 3
-    img = 0.18 * (np.maximum(img, 1e-6) / 0.18) ** (1 + p["contrast"] / 100)
-    luma = (img @ [0.2126, 0.7152, 0.0722])[..., None]
-    img = np.maximum(luma + (img - luma) * (1 + p["saturation"] / 100), 0)
-    a = np.array([[0.59719, 0.35458, 0.04823], [0.076, 0.90834, 0.01566], [0.0284, 0.13383, 0.83777]])
-    b = np.array([[1.60475, -0.53108, -0.07367], [-0.10208, 1.10813, -0.00605], [-0.00327, -0.07276, 1.07602]])
-    x = img @ a.T
-    x = (x * (x + 0.0245786) - 0.000090537) / (x * (0.983729 * x + 0.4329510) + 0.238081)
-    x = np.clip(x @ b.T, 0, 1)
+    x = np.clip(img, 0, 1)
     if flat:
         return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.maximum(x, 1e-9) ** (1 / 2.4) - 0.055)
     h, w = x.shape[:2]
@@ -209,11 +150,11 @@ def main(src, dst, width=960, samples=24):
     data = json.loads(Path(src).read_text())
     s = bpy.context.scene
     s.render.engine = "CYCLES"
-    s.cycles.samples, s.cycles.use_denoising = samples, True
-    s.cycles.max_bounces, s.cycles.diffuse_bounces, s.cycles.glossy_bounces, s.cycles.transparent_max_bounces = 3, 1, 2, 8
+    s.cycles.samples, s.cycles.use_denoising = samples, False
+    s.cycles.max_bounces, s.cycles.transparent_max_bounces = 0, 24
     s.render.resolution_x, s.render.resolution_y = width, width * 9 // 16
     build(data)
-    lights()
+    room()
     c = data["camera"]
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     f, u = b3(c["fwd"]).normalized(), b3(c["up"]).normalized()

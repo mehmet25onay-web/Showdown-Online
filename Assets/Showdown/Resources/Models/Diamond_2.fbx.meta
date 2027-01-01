@@ -7,13 +7,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: brass
-    second: {fileID: 2100000, guid: 0c5fedd4ae80e4aa0005f67c5957fc03, type: 2}
+      name: cream
+    second: {fileID: 2100000, guid: 305e4259100f9cc88f5bd1e42991e3e4, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: gem_diamond
-    second: {fileID: 2100000, guid: b849b7b0d245676fc9d8c4660ccadf4a, type: 2}
+      name: diamond
+    second: {fileID: 2100000, guid: 5282ac0d3dda99094b2a26b875982477, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -22,23 +22,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: plaster
-    second: {fileID: 2100000, guid: e9dfd9a8f3c799adf833958150d2bd6c, type: 2}
+      name: sand
+    second: {fileID: 2100000, guid: 624ad59eccfb4059417768b38ec3b25b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: sandstone
-    second: {fileID: 2100000, guid: 57166282743f24f8dff7bdbb9ea64b84, type: 2}
+      name: shine
+    second: {fileID: 2100000, guid: 94585f48ae6fae9325ba78cec12637af, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: window_lit
-    second: {fileID: 2100000, guid: 3fc35cb7d3df447eb6810dca7fa5d1de, type: 2}
+      name: toon_ink
+    second: {fileID: 2100000, guid: 83bebfa2a529ab4620d3bc05d5b0abb2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: wood_dark
-    second: {fileID: 2100000, guid: 2291c9559775230cdc2f7a981d02f6b5, type: 2}
+      name: window_blue
+    second: {fileID: 2100000, guid: bbf580102d341bdea8be75bc0c5adc55, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood
+    second: {fileID: 2100000, guid: a9102779f40a08c0758188f1f95eb7b0, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

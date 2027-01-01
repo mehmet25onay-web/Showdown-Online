@@ -46,9 +46,9 @@ namespace Showdown.Game
             Root.Add(_tags);
 
             _round = Ui.Text("", "bold round-text");
-            _deck = Ui.Text("", "chip-text");
+            _deck = Ui.Text("", "bold chip-text");
             _pot = Ui.Text("0", "bold pot-text");
-            _potBox = Ui.Box("pot", Ui.Text("POT", "chip-text"), Ui.Picture(Art.Icon("coin"), "coin-icon"), _pot);
+            _potBox = Ui.Box("pot", Ui.Text("POT", "bold chip-text"), Ui.Picture(Art.Icon("coin"), "coin-icon"), _pot);
             Button menu = Ui.Tile("icon-btn", () => MenuClicked?.Invoke(), Ui.Picture(Art.Icon("menu"), "icon"));
             Root.Add(Ui.Box("topbar", menu, _round, Ui.Box("deck", Ui.Picture(Art.Icon("cards"), "icon small"), _deck), _potBox));
 
@@ -69,7 +69,7 @@ namespace Showdown.Game
             Ui.Show(_logPanel, false); // İlk olaya kadar gizli.
 
             _bannerText = Ui.Text("", "title banner-text");
-            _bannerSub = Ui.Text("", "banner-sub");
+            _bannerSub = Ui.Text("", "bold banner-sub");
             _banner = Ui.Box("banner", _bannerText, _bannerSub);
             Root.Add(_banner);
 

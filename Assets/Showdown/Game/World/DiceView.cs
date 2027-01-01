@@ -25,7 +25,7 @@ namespace Showdown.Game
                 Quaternion face = Quaternion.FromToRotation(Vector3.up, Faces[value - 1]);
                 foreach (Vector2 p in Pips(value))
                 {
-                    GameObject pip = Shapes.Make("Nokta", dice.transform, Shapes.Disc(0.088f), ink, face * new Vector3(p.x, 0.503f, p.y));
+                    GameObject pip = Shapes.Make("Nokta", dice.transform, Shapes.Disc(0.1f), ink, face * new Vector3(p.x, 0.503f, p.y));
                     pip.transform.localRotation = face;
                 }
             }

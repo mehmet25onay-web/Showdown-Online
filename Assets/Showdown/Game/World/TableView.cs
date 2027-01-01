@@ -245,16 +245,20 @@ namespace Showdown.Game
             var marker = new GameObject("Sahip");
             marker.transform.SetParent(anchor, false);
             Material paint = Art.Paint(color);
+            var ink = Art.Load<Material>("Base/Ink");
             Shapes.Make("Zemin", marker.transform, Shapes.Box(3.0f, 0.07f, 3.6f), paint, Vector3.zero);
-            Shapes.Make("Direk", marker.transform, Shapes.Box(0.07f, 2.2f, 0.07f), Art.Load<Material>("Base/CardEdge"), new Vector3(1.3f, 0, 1.75f), true);
+            Shapes.Make("Zemin çizgisi", marker.transform, Shapes.Box(3.12f, 0.05f, 3.72f), ink, Vector3.zero);
+            Art.Spawn("FlagPole", marker.transform, new Vector3(1.36f, 0, 1.75f));
             var flag = new GameObject("Bayrak").transform;
             flag.SetParent(marker.transform, false);
             flag.localPosition = new Vector3(0.86f, 1.78f, 1.75f);
             // Dik duran bayrak: yüzü tahtaya bakar.
             flag.localRotation = Quaternion.Euler(-90, 180, 0);
-            Shapes.Make("Kenarlık", flag, Shapes.Quad(0.96f, 0.96f), paint, Vector3.zero);
-            Shapes.Make("Arka", flag, Shapes.Quad(0.96f, 0.96f, true), paint, new Vector3(0, -0.01f, 0));
-            Shapes.Make("Portre", flag, Shapes.Quad(0.84f, 0.84f), Art.Printed(Art.Portrait(character), "Card"), new Vector3(0, 0.01f, 0));
+            Shapes.Make("Çizgi", flag, Shapes.Quad(1.04f, 1.04f), ink, Vector3.zero, true);
+            Shapes.Make("Arka çizgi", flag, Shapes.Quad(1.04f, 1.04f, true), ink, new Vector3(0, -0.01f, 0));
+            Shapes.Make("Kenarlık", flag, Shapes.Quad(0.96f, 0.96f), paint, new Vector3(0, 0.01f, 0));
+            Shapes.Make("Arka", flag, Shapes.Quad(0.96f, 0.96f, true), paint, new Vector3(0, -0.02f, 0));
+            Shapes.Make("Portre", flag, Shapes.Quad(0.84f, 0.84f), Art.Printed(Art.Portrait(character), "Card"), new Vector3(0, 0.02f, 0));
             return marker;
         }
 

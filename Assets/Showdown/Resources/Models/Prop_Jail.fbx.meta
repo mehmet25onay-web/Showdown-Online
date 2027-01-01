@@ -7,13 +7,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: brass
-    second: {fileID: 2100000, guid: 0c5fedd4ae80e4aa0005f67c5957fc03, type: 2}
+      name: cream
+    second: {fileID: 2100000, guid: 305e4259100f9cc88f5bd1e42991e3e4, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: cloth_white
-    second: {fileID: 2100000, guid: 88c0e6e199606b8b90841913126f71e4, type: 2}
+      name: gold
+    second: {fileID: 2100000, guid: 4094382194e099bfb5a6b587f34fc924, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -22,13 +22,23 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: plank
+    second: {fileID: 2100000, guid: 87e1b6c8e81048f8374c39c8e23374db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: steel
+    second: {fileID: 2100000, guid: d052dd8713a62f8e1dfaf27319bfb88f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: stone
     second: {fileID: 2100000, guid: 3a973bd9944bc41ed73f6f377977d799, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: wood_light
-    second: {fileID: 2100000, guid: 1d64f3b1f3a4c782edf05f3781fb899c, type: 2}
+      name: toon_ink
+    second: {fileID: 2100000, guid: 83bebfa2a529ab4620d3bc05d5b0abb2, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -13,7 +13,7 @@ namespace Showdown.Game
 
         static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
-        static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
+        static readonly int ShadeColor = Shader.PropertyToID("_ShadeColor");
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetCaches()
@@ -68,13 +68,13 @@ namespace Showdown.Game
             return mat;
         }
 
-        /// <summary>Hafifçe parlayan düz renk (oyuncu renkleri, konfeti).</summary>
+        /// <summary>Düz çizgi film rengi ve onun gölge tonu (oyuncu renkleri, konfeti).</summary>
         public static Material Paint(Color color)
         {
             if (PaintCache.TryGetValue(color, out Material mat) && mat != null) return mat;
             mat = new Material(Load<Material>("Base/Paint")) { name = "Paint" };
             mat.SetColor(BaseColor, color);
-            mat.SetColor(EmissionColor, color.linear * 0.35f);
+            mat.SetColor(ShadeColor, new Color(color.r * 0.66f, color.g * 0.52f, color.b * 0.72f));
             PaintCache[color] = mat;
             return mat;
         }

@@ -22,96 +22,124 @@ def linear(hex_color):
     return [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
 
 
-def material(name):
-    mat = bpy.data.materials.get(name)
-    if mat:
-        return mat
-    s = SPEC[name]
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    nodes, links = mat.node_tree.nodes, mat.node_tree.links
-    if "shade" in s:
-        return toon_nodes(mat, s)
-    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-    base = (*linear(s["color"]), 1)
-    bsdf.inputs["Base Color"].default_value = base
-    bsdf.inputs["Metallic"].default_value = s.get("metal", 0)
-    bsdf.inputs["Roughness"].default_value = max(0.05, 1 - s["smooth"])
-    if "emit" in s:
-        bsdf.inputs["Emission Color"].default_value = (*linear(s["emit"]), 1)
-        bsdf.inputs["Emission Strength"].default_value = s["power"]
-    if "tex" in s:
-        img = nodes.new("ShaderNodeTexImage")
-        img.image = bpy.data.images.load(str(ART / f"Textures/{s['tex']}.png"), check_existing=True)
-        mix = nodes.new("ShaderNodeMix")
-        mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
-        mix.inputs["Factor"].default_value = 1
-        mix.inputs["B"].default_value = base
-        links.new(img.outputs["Color"], mix.inputs["A"])
-        links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
-        nrm = nodes.new("ShaderNodeTexImage")
-        nrm.image = bpy.data.images.load(str(ART / f"Textures/{s['tex']}_n.png"), check_existing=True)
-        nrm.image.colorspace_settings.name = "Non-Color"
-        nmap = nodes.new("ShaderNodeNormalMap")
-        nmap.inputs["Strength"].default_value = s["normal"]
-        links.new(nrm.outputs["Color"], nmap.inputs["Color"])
-        links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
-    return mat
-
-
 TOON = json.loads((ROOT / "Tools/Art/look.json").read_text())["toon"]
 _toon_lights = []
 
 
-def toon_nodes(mat, s):
-    """Assets/Showdown/Art/Shaders/Toon.shader ile aynı hesap: iki ton, ışık yönü kameraya göre."""
+def material(name):
+    return bpy.data.materials.get(name) or toon_material(name, SPEC[name])
+
+
+def toon_material(name, s, image=None):
+    """Assets/Showdown/Art/Shaders/Toon.shader ile aynı hesap: iki ton, çizilmiş doku, dünyada düşen gölge.
+
+    Gölge için sahnede pi şiddetinde tek bir güneş olmalı: aydınlık ile gölge tonunun farkı, normali güneşe
+    çevrilmiş dağınık yüzey olarak eklenir; ışın engellenirse geriye yalnızca gölge tonu kalır."""
+    k = {**TOON, **(TOON["world"] if s.get("world") else {}), **s}
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
     n, l = mat.node_tree.nodes, mat.node_tree.links
     n.clear()
-    geo, light, dot, hide, add, step, mix, emit, out = (n.new("ShaderNode" + k) for k in (
-        "NewGeometry", "CombineXYZ", "VectorMath", "VertexColor", "Math", "MapRange", "Mix", "Emission", "OutputMaterial"))
-    dot.operation = "DOT_PRODUCT"
+
+    def node(kind, **values):
+        x = n.new("ShaderNode" + kind)
+        for key, v in values.items():
+            setattr(x, key, v)
+        return x
+
+    def math_(op, a, b, c=None):
+        x = node("Math", operation=op)
+        for i, v in enumerate((a, b, c)):
+            if isinstance(v, (int, float)):
+                x.inputs[i].default_value = v
+            elif v is not None:
+                l.new(v, x.inputs[i])
+        return x.outputs[0]
+
+    geo, light, dot, out = node("NewGeometry"), node("CombineXYZ"), node("VectorMath", operation="DOT_PRODUCT"), node("OutputMaterial")
     l.new(geo.outputs["Normal"], dot.inputs[0])
     l.new(light.outputs[0], dot.inputs[1])
-    # ton = N.L + (açıklık - 1) * gölge
-    add.operation = "MULTIPLY_ADD"
-    sep = n.new("ShaderNodeSeparateColor")
-    l.new(hide.outputs["Color"], sep.inputs[0])
-    l.new(sep.outputs[0], add.inputs[0])
-    add.inputs[1].default_value = TOON["crease"]
-    shift = n.new("ShaderNodeMath")
-    shift.inputs[1].default_value = -TOON["crease"]
-    l.new(dot.outputs["Value"], shift.inputs[0])
-    l.new(shift.outputs[0], add.inputs[2])
-    step.inputs["From Min"].default_value = TOON["edge"] - TOON["soft"]
-    step.inputs["From Max"].default_value = TOON["edge"] + TOON["soft"]
-    l.new(add.outputs[0], step.inputs["Value"])
-    mix.data_type = "RGBA"
-    l.new(step.outputs[0], mix.inputs["Factor"])
-    mix.inputs["A"].default_value = (*linear(s["shade"]), 1)
-    mix.inputs["B"].default_value = (*linear(s["color"]), 1)
-    l.new(mix.outputs["Result"], emit.inputs["Color"])
-    emit.inputs["Strength"].default_value = TOON["level"]
-    l.new(emit.outputs[0], out.inputs["Surface"])
-    mat.use_backface_culling = True
-    # Cycles arka yüzleri gizlemez; ters kontur kabuğu için elle saydamlaştır.
-    clear, cull = n.new("ShaderNodeBsdfTransparent"), n.new("ShaderNodeMixShader")
-    l.new(geo.outputs["Backfacing"], cull.inputs["Fac"])
-    l.new(emit.outputs[0], cull.inputs[1])
-    l.new(clear.outputs[0], cull.inputs[2])
+    tone = dot.outputs["Value"]
+    if not s.get("base"):  # kodla kurulan şekillerde köşe rengi yok
+        sep = node("SeparateColor")
+        l.new(node("VertexColor").outputs["Color"], sep.inputs[0])
+        tone = math_("ADD", tone, math_("MULTIPLY_ADD", sep.outputs[0], k["crease"], -k["crease"]))
+    step = node("MapRange")
+    step.inputs["From Min"].default_value, step.inputs["From Max"].default_value = k["edge"] - k["soft"], k["edge"] + k["soft"]
+    l.new(tone, step.inputs["Value"])
+    lit, shade = linear(s["color"]), linear(s["shade"])
+    drawing = None
+    if image or "tex" in s:
+        drawing = node("TexImage")
+        drawing.image = bpy.data.images.load(image or str(ART / f"Textures/{s['tex']}.png"), check_existing=True)
+
+    def paint(rgb, factor=None):
+        """Renk x çizim x çarpan"""
+        c = node("RGB")
+        c.outputs[0].default_value = (*rgb, 1)
+        c = c.outputs[0]
+        for extra in (drawing and drawing.outputs["Color"], factor):
+            if extra:
+                m = node("Mix", data_type="RGBA", blend_type="MULTIPLY")
+                m.inputs["Factor"].default_value = 1
+                l.new(c, m.inputs["A"])
+                l.new(extra, m.inputs["B"])
+                c = m.outputs["Result"]
+        return c
+
+    def emission(color_):
+        e = node("Emission")
+        e.inputs["Strength"].default_value = k["level"]
+        l.new(color_, e.inputs["Color"])
+        return e.outputs[0]
+
+    diff = [max(0, a - b) for a, b in zip(lit, shade)]
+    if s.get("world") and any(diff):
+        sun, add = node("BsdfDiffuse"), node("AddShader")
+        l.new(paint([d * k["level"] for d in diff], step.outputs[0]), sun.inputs["Color"])
+        l.new(light.outputs[0], sun.inputs["Normal"])
+        l.new(emission(paint(shade)), add.inputs[0])
+        l.new(sun.outputs[0], add.inputs[1])
+        surface = add.outputs[0]
+    elif any(diff):
+        m = node("Mix", data_type="RGBA")
+        l.new(step.outputs[0], m.inputs["Factor"])
+        l.new(paint(shade), m.inputs["A"])
+        l.new(paint(lit), m.inputs["B"])
+        surface = emission(m.outputs["Result"])
+    else:
+        surface = emission(paint(lit))
+    # Cycles arka yüzleri gizlemez; ters kontur kabuğu elle saydamlaşır ve gölge ışınlarını kesmez.
+    hidden = geo.outputs["Backfacing"]
+    if name == "toon_ink":
+        hidden = math_("MAXIMUM", hidden, node("LightPath").outputs["Is Shadow Ray"])
+    if s.get("mode") and drawing:
+        seen = math_("GREATER_THAN", drawing.outputs["Alpha"], 0.5) if s["mode"] == "cutout" else math_("MULTIPLY", drawing.outputs["Alpha"], s.get("alpha", 1))
+        hidden = math_("MAXIMUM", hidden, math_("SUBTRACT", 1, seen))
+    cull = node("MixShader")
+    l.new(hidden, cull.inputs["Fac"])
+    l.new(surface, cull.inputs[1])
+    l.new(node("BsdfTransparent").outputs[0], cull.inputs[2])
     l.new(cull.outputs[0], out.inputs["Surface"])
-    _toon_lights.append(light)
+    mat.cycles.emission_sampling = "NONE"  # boya ışık kaynağı değildir
+    mat.cycles.use_bump_map_correction = False  # güneşe çevrilen normal sınırda koyulaşmasın
+    _toon_lights.append((light, k["sun"], k["from_view"]))
     return mat
 
 
 def aim_toon(camera, sun):
-    """camera: Blender kamera nesnesi, sun: güneşe doğru birim vektör."""
+    """camera: Blender kamera nesnesi, sun: güneşe doğru birim vektör. Gölge düşüren güneşi de kurar."""
     m = camera.matrix_world.to_3x3()
-    right, up, back = m.col[0], m.col[1], m.col[2]
-    k = TOON["from_view"]
-    d = (Vector(sun) * TOON["sun"] + right * k[0] + up * k[1] + back * k[2]).normalized()
-    for node in _toon_lights:
+    sun = Vector(sun).normalized()
+    for light, share, k in _toon_lights:
+        d = (sun * share + m.col[0] * k[0] + m.col[1] * k[1] + m.col[2] * k[2]).normalized()
         for i in range(3):
-            node.inputs[i].default_value = d[i]
+            light.inputs[i].default_value = d[i]
+    lamp = bpy.data.lights.new("sun", "SUN")
+    lamp.energy, lamp.angle = math.pi, 0.01
+    obj = bpy.data.objects.new("sun", lamp)
+    obj.rotation_euler = (-sun).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.scene.collection.objects.link(obj)
 
 
 def box_uv(obj):
@@ -127,11 +155,13 @@ def box_uv(obj):
         for li in p.loop_indices:
             c = m @ me.vertices[me.loops[li].vertex_index].co
             u, v = ((c.y, c.z), (c.x, c.z), (c.x, c.y))[axis]
-            uv[li].uv = (u / size, v / size)
+            uv[li].uv = (v / size, u / size) if obj.get("upright") else (u / size, v / size)
 
 
 def finish(bm, name, mat, smooth=None):
     me = bpy.data.meshes.new(name)
+    # Çok kenarlı yüzleri burada böl; içbükey şekiller Unity'nin kendi bölmesine kalmasın.
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
     bm.normal_update()
     bm.to_mesh(me)
     bm.free()
@@ -269,7 +299,8 @@ def join(objs, name, origin=(0, 0, 0), uv=True):
     objs = [o for o in objs if o]
     if uv:
         for o in objs:
-            box_uv(o)
+            if not o.get("own_uv"):
+                box_uv(o)
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.select_set(True)

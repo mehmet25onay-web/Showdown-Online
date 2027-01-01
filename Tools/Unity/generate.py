@@ -20,7 +20,6 @@ GAME = ASSETS / "Showdown"
 FORCE = "--force" in sys.argv
 UNITY = "6000.3.31f1"
 
-LIT = "933532a4fcc9baf4fa0491de14d08ed7"
 UNLIT = "650dd9526735d5b46b79224bc6e94025"
 
 
@@ -56,32 +55,11 @@ def texture(path):
     return f"{{fileID: 2800000, guid: {guid(path)}, type: 3}}"
 
 
-def material(path, base="#ffffff", alpha=1.0, smooth=0.0, metal=0.0, tex=None, normal_tex=None, normal=1.0,
-             emit=None, power=1.0, mode="opaque", unlit=False, cull=2):
-    keywords, queue, render = [], -1, "Opaque"
-    if mode == "cutout":
-        keywords.append("_ALPHATEST_ON")
-        queue, render = 2450, "TransparentCutout"
-    if normal_tex:
-        keywords.append("_NORMALMAP")
-    if emit:
-        keywords.append("_EMISSION")
-    clear = mode == "transparent"
-    if clear:
-        keywords.append("_SURFACE_TYPE_TRANSPARENT")
-        queue, render = 3000, "Transparent"
-    glow = [linear(c) * power for c in rgb(emit)] if emit else [0, 0, 0]
-    slots = {"_BaseMap": tex, "_BumpMap": normal_tex, "_DetailAlbedoMap": None, "_DetailMask": None, "_DetailNormalMap": None,
-             "_EmissionMap": None, "_MainTex": tex, "_MetallicGlossMap": None, "_OcclusionMap": None, "_ParallaxMap": None, "_SpecGlossMap": None}
-    env = "".join(f"    - {k}:\n        m_Texture: {texture(v) if v else NONE}\n        m_Scale: {{x: 1, y: 1}}\n        m_Offset: {{x: 0, y: 0}}\n" for k, v in slots.items())
-    floats = {"_AlphaClip": int(mode == "cutout"), "_AlphaToMask": 0, "_Blend": 0, "_BlendModePreserveSpecular": 0 if clear else 1, "_BumpScale": normal,
-              "_ClearCoatMask": 0, "_ClearCoatSmoothness": 0, "_Cull": cull, "_Cutoff": 0.5, "_DetailAlbedoMapScale": 1, "_DetailNormalMapScale": 1,
-              "_DstBlend": 10 if clear else 0, "_DstBlendAlpha": 10 if clear else 0, "_EnvironmentReflections": 1, "_GlossMapScale": 0, "_Glossiness": 0,
-              "_GlossyReflections": 0, "_Metallic": metal, "_OcclusionStrength": 1, "_Parallax": 0.005, "_QueueOffset": 0, "_ReceiveShadows": 1,
-              "_Smoothness": smooth, "_SmoothnessTextureChannel": 0, "_SpecularHighlights": 1, "_SrcBlend": 5 if clear else 1, "_SrcBlendAlpha": 1,
-              "_Surface": int(clear), "_WorkflowMode": 1, "_ZWrite": 0 if clear else 1}
-    valid = "\n" + "".join(f"  - {k}\n" for k in sorted(keywords)) if keywords else " []\n"
-    text = HEADER + f"""--- !u!114 &-6212512525935156909
+def glow_material(path):
+    """Kare ışığı ve piyon halkası: ışıktan etkilenmeyen saydam düz renk (URP Unlit)."""
+    floats = {"_AlphaClip": 0, "_Blend": 0, "_BlendModePreserveSpecular": 0, "_Cull": 0, "_Cutoff": 0.5, "_DstBlend": 10, "_DstBlendAlpha": 10,
+              "_QueueOffset": 0, "_SrcBlend": 5, "_SrcBlendAlpha": 1, "_Surface": 1, "_ZWrite": 0}
+    path.write_text(HEADER + f"""--- !u!114 &-6212512525935156909
 MonoBehaviour:
   m_ObjectHideFlags: 11
   m_CorrespondingSourceObject: {NONE}
@@ -102,43 +80,48 @@ Material:
   m_PrefabInstance: {NONE}
   m_PrefabAsset: {NONE}
   m_Name: {path.stem}
-  m_Shader: {{fileID: 4800000, guid: {UNLIT if unlit else LIT}, type: 3}}
+  m_Shader: {{fileID: 4800000, guid: {UNLIT}, type: 3}}
   m_Parent: {NONE}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:{valid}  m_InvalidKeywords: []
-  m_LightmapFlags: {2 if emit else 4}
+  m_ValidKeywords:
+  - _SURFACE_TYPE_TRANSPARENT
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: {queue}
+  m_CustomRenderQueue: 3000
   stringTagMap:
-    RenderType: {render}
+    RenderType: Transparent
   disabledShaderPasses:
   - MOTIONVECTORS
-{'''  - DepthOnly
+  - DepthOnly
   - SHADOWCASTER
-''' if clear else ''}  m_LockedProperties: 
+  m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
-{env}    m_Ints: []
+    - _BaseMap:
+        m_Texture: {NONE}
+        m_Scale: {{x: 1, y: 1}}
+        m_Offset: {{x: 0, y: 0}}
+    m_Ints: []
     m_Floats:
 {''.join(f'    - {k}: {v}' + chr(10) for k, v in floats.items())}    m_Colors:
-    - _BaseColor: {color(rgb(base), alpha)}
-    - _Color: {color(rgb(base), alpha)}
-    - _EmissionColor: {color(glow)}
-    - _SpecColor: {{r: 0.2, g: 0.2, b: 0.2, a: 1}}
+    - _BaseColor: {color((1, 1, 1))}
+    - _Color: {color((1, 1, 1))}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
-"""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
+""")
 
 
 def toon_material(path, m):
-    """Showdown/Toon gölgelendiricisi; ortak değerler look.json'dan."""
-    k = LOOK["toon"]
-    floats = {"_Crease": k["crease"], "_Edge": k["edge"], "_Level": k["level"], "_Soft": k["soft"], "_Sun": k["sun"]}
+    """Showdown/Toon gölgelendiricisi; ortak değerler look.json'dan. mode: cutout kenarı keser, decal saydam baskıdır."""
+    k = {**LOOK["toon"], **(LOOK["toon"]["world"] if m.get("world") else {}), **m}
+    cutout, clear = m.get("mode") == "cutout", m.get("mode") == "decal"
+    floats = {"_AlphaClip": int(cutout), "_Crease": k["crease"], "_Cutoff": 0.5, "_DstBlend": 10 if clear else 0, "_Edge": k["edge"], "_Level": k["level"],
+              "_Receive": int(bool(m.get("world"))), "_Soft": k["soft"], "_SrcBlend": 5 if clear else 1, "_Sun": k["sun"], "_ZWrite": int(not clear)}
     x, y, z = k["from_view"]
+    tex = texture(GAME / f"Art/Textures/{m['tex']}.png") if "tex" in m else NONE
     path.write_text(HEADER + f"""--- !u!21 &2100000
 Material:
   serializedVersion: 8
@@ -150,22 +133,26 @@ Material:
   m_Shader: {{fileID: 4800000, guid: {guid(GAME / 'Art/Shaders/Toon.shader')}, type: 3}}
   m_Parent: {NONE}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:{chr(10) + "  - _ALPHATEST_ON" if cutout else " []"}
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {{}}
-  disabledShaderPasses: []
+  m_CustomRenderQueue: {2450 if cutout else 3000 if clear else -1}
+  stringTagMap:{f"{chr(10)}    RenderType: {'TransparentCutout' if cutout else 'Transparent'}" if cutout or clear else " {}"}
+  disabledShaderPasses:{chr(10) + "  - DepthOnly" + chr(10) + "  - DepthNormalsOnly" + chr(10) + "  - SHADOWCASTER" if clear else " []"}
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {tex}
+        m_Scale: {{x: 1, y: 1}}
+        m_Offset: {{x: 0, y: 0}}
     m_Ints: []
     m_Floats:
 {''.join(f'    - {n}: {v}' + chr(10) for n, v in floats.items())}    m_Colors:
-    - _BaseColor: {color(rgb(m["color"]))}
+    - _BaseColor: {color(rgb(m["color"]), m.get("alpha", 1))}
     - _FromView: {{r: {x}, g: {y}, b: {z}, a: 0}}
     - _ShadeColor: {color(rgb(m["shade"]))}
   m_BuildTextureStacks: []
@@ -175,25 +162,11 @@ Material:
 
 def materials():
     folder = GAME / "Art/Materials"
-    tex = GAME / "Art/Textures"
     for name, m in json.loads((ROOT / "Tools/Art/materials.json").read_text()).items():
-        if name.startswith("_"):
-            continue
-        if "shade" in m:
-            toon_material(folder / f"{name}.mat", m)
-            continue
-        t = m.get("tex")
-        # Doku kaplaması modelin UV'sinde zaten metreye göre ölçekli.
-        material(folder / f"{name}.mat", m["color"], smooth=m["smooth"], metal=m.get("metal", 0), tex=tex / f"{t}.png" if t else None,
-                 normal_tex=tex / f"{t}_n.png" if t else None, normal=m.get("normal", 1), emit=m.get("emit"), power=m.get("power", 1))
-    base = GAME / "Resources/Base"
-    material(base / "Printed.mat", smooth=0.32)
-    material(base / "Card.mat", smooth=0.45, mode="cutout")
-    material(base / "Decal.mat", smooth=0.05, mode="transparent", alpha=0.85)
-    material(base / "Paint.mat", smooth=0.55, emit="#ffffff", power=0.35)
-    material(base / "Glow.mat", mode="transparent", unlit=True, cull=0)
-    material(base / "Ink.mat", "#17100c", smooth=0.6)
-    material(base / "CardEdge.mat", "#efe6d0", smooth=0.2)
+        if not name.startswith("_"):
+            # "base": kodun çalışırken doku ya da renk verdiği malzemeler.
+            toon_material((GAME / "Resources/Base" if m.get("base") else folder) / f"{name}.mat", m)
+    glow_material(GAME / "Resources/Base/Glow.mat")
     sky = folder / "Room.mat"
     sky.write_text(HEADER + f"""--- !u!21 &2100000
 Material:
@@ -219,12 +192,12 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _Tex:
-        m_Texture: {{fileID: 8900000, guid: {guid(GAME / 'Art/Environment/room.hdr')}, type: 3}}
+        m_Texture: {{fileID: 8900000, guid: {guid(GAME / 'Art/Environment/room.png')}, type: 3}}
         m_Scale: {{x: 1, y: 1}}
         m_Offset: {{x: 0, y: 0}}
     m_Ints: []
     m_Floats:
-    - _Exposure: {LOOK['sky_exposure']}
+    - _Exposure: 1
     - _Rotation: 0
     m_Colors:
     - _Tint: {{r: 0.5, g: 0.5, b: 0.5, a: 0.5}}
@@ -293,10 +266,7 @@ def script(guid_, fields):
 
 def scene():
     settings = (ROOT / "Tools/Unity/scene_settings.yaml").read_text()
-    amb = LOOK["ambient"]
     settings = settings.replace("$SKY", f"{{fileID: 2100000, guid: {guid(GAME / 'Art/Materials/Room.mat')}, type: 2}}")
-    for key in ("sky", "equator", "ground"):
-        settings = settings.replace(f"${key}$", color(amb[key]))
     camera = """  serializedVersion: 2
   m_ClearFlags: 1
   m_BackGroundColor: {r: 0.04, g: 0.02, b: 0.01, a: 0}
@@ -370,8 +340,8 @@ def scene():
     sun = LOOK["sun"]
     light = f"""  serializedVersion: 11
   m_Type: 1
-  m_Color: {color(sun['color'])}
-  m_Intensity: {sun['intensity']}
+  m_Color: {color((1, 1, 1))}
+  m_Intensity: 1
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -456,7 +426,7 @@ SCENE = GAME / "Scenes/Showdown.unity"
 
 
 def profile():
-    """Işıma, kenar karartma, sinema tonları."""
+    """Hafif ışıma ve kenar karartma; renkler çizildiği gibi kalsın diye sinema tonu kapalı."""
     def component(ident, name, guid_, fields):
         body = "".join(f"  {k}:\n    m_OverrideState: {int(on)}\n    m_Value: {v}\n{extra}" for k, on, v, extra in fields)
         return (f"--- !u!114 &{ident}\nMonoBehaviour:\n  m_ObjectHideFlags: 3\n  m_CorrespondingSourceObject: {NONE}\n  m_PrefabInstance: {NONE}\n  m_PrefabAsset: {NONE}\n"
@@ -469,9 +439,7 @@ def profile():
         ("dirtTexture", 0, NONE, "    dimension: 1\n"), ("dirtIntensity", 0, 0, "")])
     text += component(1002, "Vignette", "899c54efeace73346a0a16faa3afe726", [
         ("color", 0, black, ""), ("center", 0, "{x: 0.5, y: 0.5}", ""), ("intensity", 1, p["vignette"], ""), ("smoothness", 1, 0.4, ""), ("rounded", 0, 0, "")])
-    text += component(1003, "Tonemapping", "97c23e3b12dc18c42a140437e53d3951", [("mode", 1, 2, "")])  # 2 = ACES
-    text += component(1004, "ColorAdjustments", "66f335fb1ffd8684294ad653bf1c7564", [
-        ("postExposure", 1, p["exposure"], ""), ("contrast", 1, p["contrast"], ""), ("colorFilter", 0, white, ""), ("hueShift", 0, 0, ""), ("saturation", 1, p["saturation"], "")])
+    text += component(1003, "Tonemapping", "97c23e3b12dc18c42a140437e53d3951", [("mode", 1, 0, "")])  # 0 = kapalı: renkler çizildiği gibi kalır
     text += f"""--- !u!114 &11400000
 MonoBehaviour:
 {COMMON}  m_GameObject: {NONE}
@@ -484,7 +452,6 @@ MonoBehaviour:
   - {{fileID: 1001}}
   - {{fileID: 1002}}
   - {{fileID: 1003}}
-  - {{fileID: 1004}}
 """
     (ASSETS / "Settings/ShowdownProfile.asset").write_text(text)
 
@@ -548,10 +515,10 @@ TAIL = "  userData: \n  assetBundleName: \n  assetBundleVariant: \n"
 
 def texture_meta(path):
     rel = path.relative_to(GAME).as_posix()
-    normal, ui, cube = rel.endswith("_n.png"), "/UI/" in rel or "/Portraits/" in rel, path.suffix == ".hdr"
+    ui, cube = "/UI/" in rel or "/Portraits/" in rel, path.name == "room.png"
     card = "/Cards/" in rel
     clamp = 1 if ui or card or "/Tiles/" in rel or cube else 0
-    size = 2048
+    size = 2048  # oda küp yüzü başına 2048
     compression = 0 if ui else 2  # Arayüz sıkıştırmasız, gerisi BC7.
     platform = "".join(f"""  - serializedVersion: 4
     buildTarget: {target}
@@ -574,7 +541,7 @@ def texture_meta(path):
   mipmaps:
     mipMapMode: 0
     enableMipMap: {0 if cube else 1}
-    sRGBTexture: {0 if normal else 1}
+    sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
     borderMipMap: 0
@@ -621,7 +588,7 @@ def texture_meta(path):
   alphaUsage: 1
   alphaIsTransparency: {int(ui or card)}
   spriteTessellationDetail: -1
-  textureType: {int(normal)}
+  textureType: 0
   textureShape: {2 if cube else 1}
   singleChannelComponent: 0
   flipbookRows: 1
@@ -685,7 +652,7 @@ def importer(path):
         return "MonoImporter:\n  externalObjects: {}\n  serializedVersion: 2\n  defaultReferences: []\n  executionOrder: 0\n  icon: {instanceID: 0}\n" + TAIL
     if kind == ".asmdef":
         return "AssemblyDefinitionImporter:\n  externalObjects: {}\n" + TAIL
-    if kind in (".png", ".hdr"):
+    if kind == ".png":
         return texture_meta(path)
     if kind == ".fbx":
         return model_meta(path)
@@ -809,17 +776,15 @@ EditorBuildSettings:
         (r"m_MainLightShadowmapResolution: \d+", "m_MainLightShadowmapResolution: 4096"), (r"m_ShadowDistance: \d+", "m_ShadowDistance: 60")])
 
 
-def check_lamp():
-    """Lamba ve yansıma GameRoot.cs içinde kuruluyor; look.json ile aynı olmalı ki önizleme doğru çıksın."""
-    code = (GAME / "Game/Flow/GameRoot.cs").read_text()
-    lamp = LOOK["lamp"]
-    for wanted in (f"lamp.intensity = {lamp['intensity']};", f"new Vector3(0, {lamp['height']}, 0)", f"lamp.spotAngle = {lamp['angle']};", f"probe.intensity = {LOOK['probe']:g}f;"):
-        if wanted not in code:
-            raise SystemExit(f"GameRoot.cs ile look.json farklı: {wanted}")
+def check_paint():
+    """Art.Paint oyuncu renginin gölge tonunu kodda hesaplar; önizlemeyle aynı oranlar olmalı."""
+    code = (GAME / "Game/World/Art.cs").read_text()
+    for channel, k in zip("rgb", LOOK["toon"]["paint_shade"]):
+        assert f"color.{channel} * {k:g}f" in code, "Art.Paint ile look.json uyuşmuyor"
 
 
 if __name__ == "__main__":
-    check_lamp()
+    check_paint()
     materials()
     profile()
     panel()

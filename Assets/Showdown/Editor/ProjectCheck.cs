@@ -171,7 +171,7 @@ namespace Showdown.EditorTools
             Count<Texture2D>("Portraits", 6);
             Count<Font>("Fonts", 3);
             Count<AudioClip>("Audio", 29);
-            if (AssetDatabase.LoadAssetAtPath<Cubemap>("Assets/Showdown/Art/Environment/room.hdr") == null) problems.Add("Oda görüntüsü (room.hdr) küp doku olarak yüklenmedi.");
+            if (AssetDatabase.LoadAssetAtPath<Cubemap>("Assets/Showdown/Art/Environment/room.png") == null) problems.Add("Oda görüntüsü (room.png) küp doku olarak yüklenmedi.");
         }
 
         static void CheckInterface(List<string> problems)

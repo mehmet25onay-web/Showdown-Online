@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '../..'), res = path.join(root, 'Assets/Sho
 function css() {
   let s = fs.readFileSync(path.join(res, 'UI/showdown.uss'), 'utf8');
   s = s.replace(/-unity-text-align:\s*(\w+)-(\w+)/g, (_, v, h) => `text-align:${h}` + (v === 'middle' ? ';justify-content:center' : ''))
-    .replace(/-unity-background-image-tint-color:[^;]+/g, 'filter:brightness(0.35) sepia(1)')
+    .replace(/-unity-text-outline-width:\s*(\d+)px/g, (_, n) => `-webkit-text-stroke-width:${2 * n}px;paint-order:stroke fill`).replace(/-unity-text-outline-color/g, '-webkit-text-stroke-color')
     .replace(/transition-[\w-]+:[^;]+;/g, '').replace(/:disabled/g, '.disabled').replace(/[^\n]*:(hover|active)[^\n]*\n/g, '');
   const fonts = fs.readdirSync(path.join(res, 'Fonts')).filter(f => f.endsWith('.ttf'))
     .map(f => `@font-face{font-family:'${f.slice(0, -4)}';src:url('file://${res}/Fonts/${f}')}`).join('');

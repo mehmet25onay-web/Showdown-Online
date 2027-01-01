@@ -7,8 +7,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: cream
+    second: {fileID: 2100000, guid: 305e4259100f9cc88f5bd1e42991e3e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: gold
     second: {fileID: 2100000, guid: 4094382194e099bfb5a6b587f34fc924, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: grass
+    second: {fileID: 2100000, guid: 01c21f8b0733d585c6ec76c8433c69f7, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -22,13 +32,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: plaster
-    second: {fileID: 2100000, guid: e9dfd9a8f3c799adf833958150d2bd6c, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: roof_green
-    second: {fileID: 2100000, guid: 973fee9e71626c4850b38d4df1d44363, type: 2}
+      name: roof_red
+    second: {fileID: 2100000, guid: 9a3a5dd843593d4e50638b00a3e3baa0, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -37,8 +42,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: wood_light
-    second: {fileID: 2100000, guid: 1d64f3b1f3a4c782edf05f3781fb899c, type: 2}
+      name: toon_ink
+    second: {fileID: 2100000, guid: 83bebfa2a529ab4620d3bc05d5b0abb2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: window_blue
+    second: {fileID: 2100000, guid: bbf580102d341bdea8be75bc0c5adc55, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood
+    second: {fileID: 2100000, guid: a9102779f40a08c0758188f1f95eb7b0, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

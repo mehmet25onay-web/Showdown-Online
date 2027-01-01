@@ -7,13 +7,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: chip_red
-    second: {fileID: 2100000, guid: 49f331ca01a2cad91b55bff54d671e92, type: 2}
+      name: heart
+    second: {fileID: 2100000, guid: 27ee106feed5e6f194b7db316b5dd042, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: ivory
     second: {fileID: 2100000, guid: 65c7294e2ac1e9154a1c672bbb562d99, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: toon_ink
+    second: {fileID: 2100000, guid: 83bebfa2a529ab4620d3bc05d5b0abb2, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

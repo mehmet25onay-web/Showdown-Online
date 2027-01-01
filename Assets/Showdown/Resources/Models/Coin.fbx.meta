@@ -7,13 +7,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: brass
-    second: {fileID: 2100000, guid: 0c5fedd4ae80e4aa0005f67c5957fc03, type: 2}
+      name: gold
+    second: {fileID: 2100000, guid: 4094382194e099bfb5a6b587f34fc924, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: gold
-    second: {fileID: 2100000, guid: 4094382194e099bfb5a6b587f34fc924, type: 2}
+      name: toon_ink
+    second: {fileID: 2100000, guid: 83bebfa2a529ab4620d3bc05d5b0abb2, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

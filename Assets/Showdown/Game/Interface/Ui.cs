@@ -15,13 +15,13 @@ namespace Showdown.Game
             return box;
         }
 
-        /// <summary>"title" sınıfı Playfair, "bold" sınıfı kalın Oswald kullanır.</summary>
+        /// <summary>"title" ve "bold" sınıfları aynı yazı tipinin daha kalın kesimlerini kullanır.</summary>
         public static Label Text(string text, string classes = "")
         {
             var label = new Label(text) { pickingMode = PickingMode.Ignore };
             label.AddToClassList("text");
             Classes(label, classes);
-            string font = classes.Contains("title") ? "Playfair-Black" : classes.Contains("bold") ? "Oswald-Bold" : "Oswald-Medium";
+            string font = classes.Contains("title") ? "Grandstander-Black" : classes.Contains("bold") ? "Grandstander-ExtraBold" : "Grandstander-SemiBold";
             SetFont(label, font);
             return label;
         }
@@ -42,7 +42,7 @@ namespace Showdown.Game
             button.RemoveFromClassList("unity-button"); // Varsayılan tema karışmasın; görünüm tümüyle showdown.uss'ten gelir.
             button.AddToClassList("btn");
             Classes(button, classes);
-            SetFont(button, "Oswald-Bold");
+            SetFont(button, "Grandstander-ExtraBold");
             return button;
         }
 

@@ -1,4 +1,4 @@
-"""Arayüzdeki yuvarlak portreler: 3D karakterlerin büst çekimi.
+"""Arayüzdeki yuvarlak portreler ve J, Q, K kartlarındaki büstler: 3D karakterlerin çekimi.
 
     python Tools/Art/portraits.py [Ad,Ad...]
 """
@@ -11,6 +11,7 @@ from characters import CHARACTERS, SCALE
 from lineup import shoot
 
 SIZE, FINE = 384, 3
+BUSTS = kit.ROOT / "Tools/Art/busts"  # render2d.js kartlara koyar
 # Zemin rengi, hedef yükseklik, çerçeve boyu
 LOOKS = {"Rocker": ("#e0a33c", 1.5, 1.72), "Hawaii": ("#ff9db4", 1.62, 1.95), "Dede": ("#7fb3e6", 1.45, 1.66),
          "Tuggo": ("#f2b04e", 1.53, 1.76), "Pilot": ("#8ed0c6", 1.5, 1.66), "Profesor": ("#a9cf7c", 1.53, 1.74)}
@@ -31,6 +32,8 @@ def portrait(name):
     color, middle, height = LOOKS[name]
     kit.reset()
     bust = shoot(CHARACTERS[name](), f"/tmp/portrait_{name}", angle=20, pitch=3, size=(SIZE * 2, SIZE * 2), samples=10, target=(0, -0.05, middle * SCALE), height=height * SCALE)
+    BUSTS.mkdir(exist_ok=True)
+    bust.save(BUSTS / f"{name}.png", optimize=True)
     n = SIZE * FINE
     img = backdrop(color)
     bust = bust.resize((n, n), Image.LANCZOS)

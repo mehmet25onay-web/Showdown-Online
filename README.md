@@ -4,6 +4,10 @@ Dev bir poker masasında geçen arsa, kart ve blöf oyunu. HTML sürümünün Un
 
 ![Arsa satın alma](Docs/Onizleme/arsa.jpg)
 
+![Showdown](Docs/Onizleme/showdown.jpg)
+
+![Kartlar ve kareler](Docs/Onizleme/kartlar.jpg)
+
 ![Karakterler](Docs/Onizleme/karakterler.jpg)
 
 > Görüntüler oyunun gerçek kodu ve modelleriyle Blender'da çizilmiş önizlemelerdir, Unity ekran görüntüsü değildir.
@@ -51,3 +55,5 @@ Bir şey ters giderse: üst menüden **Showdown > Projeyi Denetle**. Rapor panoy
 | `Tools` | Varlıkları üreten ve oyunu Unity olmadan deneyen araçlar |
 
 Araçlar: `dotnet test Tools/CoreTests` kuralları sınar. `dotnet run --project Tools/Headless -- oyna 6` oyunun gerçek kodunu taklit bir motorda baştan sona oynatır.
+
+Görsellerin tamamı `Tools/Art` içindeki kodla çizilir: `models.py` masa, binalar ve maketler, `characters.py` karakterler, `room.py` oda, `render2d.js` kartlar, kareler ve simgeler, `textures.py` ahşap ve çuha çizgileri. Renkler `materials.json`, arayüz `Assets/Showdown/Resources/UI/showdown.uss` dosyasında. Yazı tipi Grandstander (SIL Open Font License, metni `Resources/Fonts` klasöründe).

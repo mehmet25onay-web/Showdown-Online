@@ -43,7 +43,6 @@ namespace Showdown.Game
             _rig.SetObstacles(_table.Obstacles);
             _rig.Sensitivity = Settings.Camera;
             _audio = AudioHub.Create(transform);
-            BuildLights();
             BuildInterface();
 
             Director = gameObject.AddComponent<Director>();
@@ -89,35 +88,6 @@ namespace Showdown.Game
                 SetPaused(false);
                 Director.RequestEnd();
             };
-        }
-
-        /// <summary>Odanın yansıması ve lambanın sıcak ışığı.</summary>
-        void BuildLights()
-        {
-            var probe = new GameObject("Oda yansıması").AddComponent<ReflectionProbe>();
-            probe.transform.SetParent(transform, false);
-            probe.transform.localPosition = new Vector3(0, 6, 0);
-            probe.mode = ReflectionProbeMode.Realtime;
-            probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting;
-            probe.clearFlags = ReflectionProbeClearFlags.Skybox;
-            probe.cullingMask = 0;
-            probe.resolution = 256;
-            probe.hdr = true;
-            probe.size = new Vector3(400, 200, 400);
-            probe.intensity = 1f;
-            probe.RenderProbe();
-
-            var lamp = new GameObject("Lamba ışığı").AddComponent<Light>();
-            lamp.transform.SetParent(transform, false);
-            lamp.transform.localPosition = new Vector3(0, 26, 0);
-            lamp.transform.localRotation = Quaternion.Euler(90, 0, 0);
-            lamp.type = LightType.Spot;
-            lamp.color = new Color(1f, 0.82f, 0.58f);
-            lamp.intensity = 760;
-            lamp.range = 60;
-            lamp.spotAngle = 118;
-            lamp.innerSpotAngle = 40;
-            lamp.shadows = LightShadows.None;
         }
 
         IEnumerator Start()

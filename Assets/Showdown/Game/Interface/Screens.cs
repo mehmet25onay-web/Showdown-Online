@@ -69,7 +69,7 @@ namespace Showdown.Game
         {
             _title.Add(Ui.Box("title-card",
                 Ui.Text("SHOWDOWN", "title logo-text"),
-                Ui.Text("Dev poker masasında arsa, kart ve blöf", "logo-sub"),
+                Ui.Text("Dev poker masasında arsa, kart ve blöf", "bold logo-sub"),
                 Btn("OYNA", "gold menu-btn", ShowSetup),
                 Btn("KURALLAR", "dark menu-btn", () => OpenRules(null)),
                 Btn("AYARLAR", "dark menu-btn", () => OpenSettings(null)),
@@ -124,7 +124,7 @@ namespace Showdown.Game
 
             var name = new TextField { value = slot.Name, maxLength = 14 };
             name.AddToClassList("name-field");
-            Ui.SetFont(name, "Oswald-Medium");
+            Ui.SetFont(name, "Grandstander-SemiBold");
             name.RegisterValueChangedCallback(e =>
             {
                 slot.Name = e.newValue;

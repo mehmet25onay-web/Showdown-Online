@@ -7,23 +7,33 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: grass
+    second: {fileID: 2100000, guid: 01c21f8b0733d585c6ec76c8433c69f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: heart
+    second: {fileID: 2100000, guid: 27ee106feed5e6f194b7db316b5dd042, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: leaf
     second: {fileID: 2100000, guid: 73766b6d0e0e1de1f51cd487509e3709, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: plaster
-    second: {fileID: 2100000, guid: e9dfd9a8f3c799adf833958150d2bd6c, type: 2}
+      name: plank
+    second: {fileID: 2100000, guid: 87e1b6c8e81048f8374c39c8e23374db, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: wood_dark
-    second: {fileID: 2100000, guid: 2291c9559775230cdc2f7a981d02f6b5, type: 2}
+      name: toon_ink
+    second: {fileID: 2100000, guid: 83bebfa2a529ab4620d3bc05d5b0abb2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: wood_light
-    second: {fileID: 2100000, guid: 1d64f3b1f3a4c782edf05f3781fb899c, type: 2}
+      name: wood
+    second: {fileID: 2100000, guid: a9102779f40a08c0758188f1f95eb7b0, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

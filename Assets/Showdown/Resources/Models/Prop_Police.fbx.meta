@@ -7,28 +7,33 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: cobalt
+    second: {fileID: 2100000, guid: 0ea264b4e706562f77a2206a54bc896a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: cream
+    second: {fileID: 2100000, guid: 305e4259100f9cc88f5bd1e42991e3e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: gold
     second: {fileID: 2100000, guid: 4094382194e099bfb5a6b587f34fc924, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: iron
-    second: {fileID: 2100000, guid: a54d3e7c4882fb80d31139b1cf82f3d1, type: 2}
+      name: heart
+    second: {fileID: 2100000, guid: 27ee106feed5e6f194b7db316b5dd042, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: light_blue
-    second: {fileID: 2100000, guid: af57dab4647643d5a0c82e95b7155564, type: 2}
+      name: shine
+    second: {fileID: 2100000, guid: 94585f48ae6fae9325ba78cec12637af, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: light_red
-    second: {fileID: 2100000, guid: 85e70d54aeb88e67922a8ded170f7049, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: plaster
-    second: {fileID: 2100000, guid: e9dfd9a8f3c799adf833958150d2bd6c, type: 2}
+      name: sky
+    second: {fileID: 2100000, guid: 0b19e808d8c944b34744e3e4cf3d62e7, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -42,18 +47,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: swap_blue
-    second: {fileID: 2100000, guid: a482b7ab5ad7ceb84e7ac63cca115a5d, type: 2}
+      name: toon_ink
+    second: {fileID: 2100000, guid: 83bebfa2a529ab4620d3bc05d5b0abb2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: window_lit
-    second: {fileID: 2100000, guid: 3fc35cb7d3df447eb6810dca7fa5d1de, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: wood_dark
-    second: {fileID: 2100000, guid: 2291c9559775230cdc2f7a981d02f6b5, type: 2}
+      name: window_blue
+    second: {fileID: 2100000, guid: bbf580102d341bdea8be75bc0c5adc55, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

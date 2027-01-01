@@ -1,105 +1,173 @@
-"""Döşenebilir (tileable) yüzey dokularını üretir: albedo + normal.
+"""Elle çizilmiş gibi duran, döşenebilir yüzey çizimleri. Beyaz yer malzemenin kendi rengidir.
 
 Kullanım: python Tools/Art/textures.py
 Çıktı:    Assets/Showdown/Art/Textures
 """
+import math
 import pathlib
-import numpy as np
-from PIL import Image
+import random
+
+from PIL import Image, ImageDraw
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "Assets/Showdown/Art/Textures"
-N = 1024
-Y, X = np.mgrid[0:N, 0:N] / N
+FINE = 2
+TONE, DEEP = (222, 200, 206), (150, 112, 124)
 
 
-def noise(seed, sx, sy=None, power=1.0):
-    """Periyodik gauss gürültüsü, 0-1 aralığında. sx, sy: yaklaşık özellik sıklığı."""
-    sy = sy or sx
-    rng = np.random.default_rng(seed)
-    f = np.fft.fft2(rng.standard_normal((N, N)))
-    fx, fy = np.meshgrid(np.fft.fftfreq(N) * N, np.fft.fftfreq(N) * N)
-    f *= np.exp(-((fx / sx) ** 2 + (fy / sy) ** 2))
-    v = np.real(np.fft.ifft2(f))
-    v = (v - v.mean()) / (v.std() * 5) + 0.5
-    return np.clip(v, 0, 1) ** power
+class Sheet:
+    """Kenardan taşan çizgi karşı kenardan devam eder. Ölçüler 0-1, y aşağı."""
+
+    def __init__(self, size=1024, seed=1):
+        self.n, self.size = size * FINE, size
+        self.img = Image.new("RGB", (self.n, self.n), "white")
+        self.d, self.rnd = ImageDraw.Draw(self.img), random.Random(seed)
+
+    def fill(self, points, color):
+        xs, ys = [p[0] for p in points], [p[1] for p in points]
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if min(xs) + dx < 1 and max(xs) + dx > 0 and min(ys) + dy < 1 and max(ys) + dy > 0:
+                    self.d.polygon([((x + dx) * self.n, (y + dy) * self.n) for x, y in points], fill=color)
+
+    def stroke(self, points, width, color, ends=(0.1, 0.1), wobble=0.25):
+        """Uçları incelen fırça çizgisi."""
+        left, right, last = [], [], len(points) - 1
+        seed = self.rnd.random() * 9
+        for i, (x, y) in enumerate(points):
+            (ax, ay), (bx, by) = points[max(0, i - 1)], points[min(last, i + 1)]
+            length = math.hypot(bx - ax, by - ay) or 1
+            f = i / last
+            w = width / 2 * min(1, ends[0] + f * 4, ends[1] + (1 - f) * 4) * (1 + wobble * math.sin(seed + f * 7))
+            nx, ny = -(by - ay) / length * w, (bx - ax) / length * w
+            left.append((x + nx, y + ny))
+            right.append((x - nx, y - ny))
+        self.fill(left + right[::-1], color)
+
+    def save(self, name):
+        self.img.resize((self.size, self.size), Image.LANCZOS).quantize(64, dither=Image.Dither.NONE).convert("RGB").save(OUT / f"{name}.png", optimize=True)
 
 
-def fbm(seed, base, octaves=5, stretch=1.0):
-    total, amp, norm = 0, 1.0, 0
-    for o in range(octaves):
-        total = total + amp * noise(seed + o, base * 2 ** o, base * 2 ** o * stretch)
-        norm += amp
-        amp *= 0.55
-    v = total / norm
-    return (v - v.min()) / (v.max() - v.min())
+def wood():
+    """Damarlar x boyunca; birkaç budak."""
+    s = Sheet(seed=3)
+    knots = [(0.24, 0.3), (0.72, 0.78), (0.62, 0.14)]
+
+    def bend(x, y):
+        # Damar çizgileri budağın çevresinden dolaşır.
+        for kx, ky in knots:
+            dx, dy = (x - kx + 0.5) % 1 - 0.5, (y - ky + 0.5) % 1 - 0.5
+            y += math.copysign(0.045, dy) * math.exp(-(dx / 0.075) ** 2 - (dy / 0.07) ** 2)
+        return y
+
+    for i in range(26):
+        y, x, length = (i + s.rnd.uniform(0.2, 0.8)) / 26, s.rnd.random(), s.rnd.uniform(0.25, 0.8)
+        pts = [(x + length * k / 30, y + 0.006 * math.sin(k / 30 * length * 9 + i)) for k in range(31)]
+        s.stroke([(a, bend(a, b)) for a, b in pts], s.rnd.choice((0.005, 0.008, 0.013)), DEEP if i % 4 == 0 else TONE)
+    for kx, ky in knots:
+        for r, color in ((0.034, DEEP), (0.018, DEEP)):
+            s.stroke([(kx + r * 1.5 * math.cos(a / 24 * 6.5), ky + r * 0.8 * math.sin(a / 24 * 6.5)) for a in range(25)], 0.006, color)
+    s.save("wood")
 
 
-def normal_map(height, strength):
-    dx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * strength
-    dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * strength
-    n = np.dstack([-dx, dy, np.ones_like(height)])
-    n /= np.linalg.norm(n, axis=2, keepdims=True)
-    return n * 0.5 + 0.5
+def suit(kind, x, y, r, roll):
+    """Kit'teki deste şekillerinin çizim hâli."""
+    if kind == 0:  # kupa
+        pts = [(16 * math.sin(t) ** 3 / 17, -(13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 17) for t in (2 * math.pi * i / 40 for i in range(40))]
+        shapes = [pts]
+    elif kind == 1:  # karo
+        shapes = [[(0, -1.05), (0.75, 0), (0, 1.05), (-0.75, 0)]]
+    elif kind == 2:  # maça
+        pts = [(16 * math.sin(t) ** 3 / 17, (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 17 - 0.15) for t in (2 * math.pi * i / 40 for i in range(40))]
+        shapes = [pts, [(-0.1, 0.2), (0.1, 0.2), (0.36, 1.0), (-0.36, 1.0)]]
+    else:  # sinek
+        shapes = [[(cx + 0.46 * math.cos(a), cy + 0.46 * math.sin(a)) for a in (2 * math.pi * i / 24 for i in range(24))] for cx, cy in ((0, -0.5), (-0.48, 0.15), (0.48, 0.15))]
+        shapes.append([(-0.12, -0.2), (0.12, -0.2), (0.36, 1.0), (-0.36, 1.0)])
+    c, k = math.cos(roll), math.sin(roll)
+    return [[(x + r * (a * c - b * k), y + r * (a * k + b * c)) for a, b in p] for p in shapes]
 
 
-def lerp(a, b, t):
-    return np.asarray(a) + (np.asarray(b) - np.asarray(a)) * t[..., None]
+def felt():
+    """Çuha: tonu hafifçe koyu deste işaretleri ve tek tük tüy çizgileri."""
+    s = Sheet(seed=5)
+    for i in range(4):
+        for j in range(4):
+            for p in suit((i + j * 2 + j // 2) % 4, (i + 0.5 * (j % 2) + 0.25) / 4, (j + 0.5) / 4, 0.045, (-0.3, 0.25)[(i + j) % 2]):
+                s.fill(p, (232, 226, 232))
+    for _ in range(46):
+        x, y, a = s.rnd.random(), s.rnd.random(), s.rnd.uniform(-0.5, 0.5)
+        s.stroke([(x + 0.018 * k / 6 * math.cos(a), y + 0.018 * k / 6 * math.sin(a) + 0.003 * math.sin(k / 2)) for k in range(7)], 0.0035, (205, 192, 206))
+    s.save("felt")
 
 
-def save(name, arr, size=N):
-    img = Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8), "RGB")
-    if size != N:
-        img = img.resize((size, size), Image.LANCZOS)
-    img.save(OUT / f"{name}.png", optimize=True)
+def brick():
+    """Çizgi roman tuğlası: her tuğla değil, öbek öbek birkaçı çizilir."""
+    s = Sheet(seed=8)
+    cols, rows, gap = 4, 8, 0.012
+    for j in range(rows):
+        for i in range(cols):
+            x0, y0 = (i + 0.5 * (j % 2)) / cols + gap, j / rows + gap
+            w, h = 1 / cols - 2 * gap, 1 / rows - 2 * gap
+            clump = math.sin(i * 2.1 + j * 1.3) + math.sin(j * 2.2 - i * 0.7)
+            if clump > 0.75:
+                s.fill([(x0, y0), (x0 + w, y0), (x0 + w, y0 + h), (x0, y0 + h)], TONE)
+            if clump > 0.1:
+                s.stroke([(x0 + 0.01, y0 + h), (x0 + w / 2, y0 + h + 0.003), (x0 + w - 0.01, y0 + h), (x0 + w, y0 + h / 2), (x0 + w - 0.004, y0 + 0.02)], 0.014, DEEP, wobble=0.15)
+            elif clump > -0.5:
+                s.stroke([(x0 + 0.03, y0 + h), (x0 + w / 2, y0 + h - 0.003), (x0 + w - 0.05, y0 + h)], 0.011, DEEP)
+    s.save("brick")
 
 
-def bricks(cols, rows, gap):
-    """Tuğla deseni: 0 derz, 1 tuğla; ayrıca tuğla başına rastgele ton."""
-    r = np.floor(Y * rows).astype(int)
-    x = (X * cols + (r % 2) * 0.5) % cols
-    c = np.floor(x).astype(int)
-    fx, fy = x - c, Y * rows - r
-    edge = np.minimum(np.minimum(fx, 1 - fx) / rows * cols * (rows / cols) ** 2, np.minimum(fy, 1 - fy))
-    tone = np.random.default_rng(5).random((rows, cols))[r % rows, c % cols]
-    return np.clip(edge / gap - 0.4, 0, 1), tone, fy
+def roof():
+    """Yuvarlak uçlu kiremit sıraları."""
+    s = Sheet(seed=9)
+    cols, rows = 5, 6
+    for j in range(rows):
+        for i in range(cols):
+            cx, top, r = (i + 0.5 * (j % 2) + 0.5) / cols, j / rows, 0.5 / cols
+            arc = [(cx + r * math.cos(a), top + 0.055 + 0.108 * max(0, math.sin(a)) ** 0.75) for a in (math.pi * k / 20 for k in range(21))]
+            if s.rnd.random() < 0.3:
+                s.fill([(cx - r, top)] + arc[::-1] + [(cx + r, top)], TONE)
+            s.stroke(arc, 0.016, DEEP, ends=(0.5, 0.5), wobble=0.12)
+    s.save("roof")
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-
-    grain = fbm(10, 3, 6, stretch=22)
-    pores = noise(30, 6, 300)
-    ring = 0.5 + 0.5 * np.sin((Y * 14 + grain * 3.0) * 2 * np.pi)
-    wood = np.clip(0.55 * grain + 0.3 * ring + 0.15 * pores, 0, 1)
-    save("wood", lerp((0.13, 0.055, 0.03), (0.46, 0.235, 0.125), wood))
-    save("wood_n", normal_map(wood * 0.5 + pores * 0.5, 3.0))
-
-    fuzz = noise(50, 330)
-    blotch = fbm(60, 3, 4)
-    felt = np.clip(0.62 + 0.55 * (fuzz - 0.5) + 0.35 * (blotch - 0.5), 0, 1)
-    save("felt", np.dstack([felt] * 3) * 0.75 + 0.25)
-    save("felt_n", normal_map(fuzz, 1.6))
-
-    mask, tone, _ = bricks(6, 14, 0.09)
-    rough = fbm(80, 24, 4)
-    brick = lerp((0.36, 0.09, 0.065), (0.62, 0.19, 0.13), np.clip(tone * 0.7 + rough * 0.4 - 0.05, 0, 1))
-    save("brick", brick * mask[..., None] + np.array((0.33, 0.29, 0.26)) * (1 - mask[..., None]) * (0.8 + 0.3 * rough[..., None]), 512)
-    save("brick_n", normal_map(mask + rough * 0.25, 4.0), 512)
-
-    mask, tone, fy = bricks(10, 12, 0.07)
-    tile = np.clip(0.45 + 0.4 * tone + 0.25 * rough - 0.25 * fy, 0, 1) * (0.35 + 0.65 * mask)
-    save("roof", np.dstack([tile] * 3), 512)
-    save("roof_n", normal_map(mask * 0.6 + fy * 0.9, 4.0), 512)
-
-    stone = fbm(100, 10, 6)
-    save("stone", np.dstack([0.72 + 0.28 * stone] * 3), 512)
-    save("stone_n", normal_map(stone, 5.0), 512)
+def stone():
+    """Seyrek çatlak ve çentikler."""
+    s = Sheet(seed=12)
+    for _ in range(7):
+        x, y, a, pts = s.rnd.random(), s.rnd.random(), s.rnd.uniform(0, 6.3), []
+        for _k in range(5):
+            pts.append((x, y))
+            a += s.rnd.uniform(-0.9, 0.9)
+            x, y = x + 0.045 * math.cos(a), y + 0.045 * math.sin(a)
+        s.stroke(pts, 0.011, DEEP, ends=(0.8, 0.05))
+    for _ in range(14):
+        x, y = s.rnd.random(), s.rnd.random()
+        s.stroke([(x + 0.016 * math.cos(k / 2), y + 0.01 * math.sin(k / 2)) for k in range(5)], 0.009, TONE)
+    s.save("stone")
 
 
-    weave = 0.5 + 0.25 * np.sin(X * 2 * np.pi * 128) + 0.25 * np.sin(Y * 2 * np.pi * 128)
-    save("cloth", np.dstack([0.82 + 0.18 * weave * (0.7 + 0.3 * blotch)] * 3), 512)
-    save("cloth_n", normal_map(weave, 1.2), 512)
+def leaf():
+    """Yaprak öbekleri: küçük kıvrık fırça darbeleri."""
+    s = Sheet(seed=15)
+    for j in range(6):
+        for i in range(6):
+            x, y, r = (i + 0.5 * (j % 2) + s.rnd.uniform(0.3, 0.6)) / 6, (j + s.rnd.uniform(0.3, 0.6)) / 6, s.rnd.uniform(0.03, 0.05)
+            if (i * 7 + j * 3) % 5 < 3:
+                s.stroke([(x + r * math.cos(a), y + r * 0.8 * math.sin(a)) for a in (0.3 + 2.5 * k / 10 for k in range(11))], 0.018, (178, 196, 176))
+    s.save("leaf")
+
+
+def pages():
+    """Destenin yanı: üst üste kart kenarları."""
+    s = Sheet(256, seed=18)
+    for j in range(12):
+        y = (j + 0.5) / 12
+        s.stroke([(k / 8 - 0.02, y + 0.008 * math.sin(k + j)) for k in range(10)], 0.018, DEEP if j % 3 == 0 else TONE, ends=(1, 1))
+    s.save("pages")
 
 
 if __name__ == "__main__":
-    main()
+    OUT.mkdir(parents=True, exist_ok=True)
+    for draw in (wood, felt, brick, roof, stone, leaf, pages):
+        draw()
