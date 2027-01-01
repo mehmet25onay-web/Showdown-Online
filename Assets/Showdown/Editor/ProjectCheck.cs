@@ -205,7 +205,7 @@ namespace Showdown.EditorTools
         static string Character(string name, List<string> problems)
         {
             var custom = Resources.Load<GameObject>("Characters/" + name);
-            if (custom == null) return "(geçici)";
+            if (custom == null) return "(oyunun kendi modeli)";
             var animator = custom.GetComponentInChildren<Animator>();
             bool human = animator != null && animator.avatar != null && animator.avatar.isValid && animator.avatar.isHuman;
             if (!human) problems.Add($"{name}: iskeleti insansı olarak tanınmadı, oyunda kolları ve bacakları oynamaz. Docs/KARAKTERLER.md içindeki iskelet adımına bak.");

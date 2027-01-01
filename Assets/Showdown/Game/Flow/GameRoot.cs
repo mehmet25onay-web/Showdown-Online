@@ -144,7 +144,7 @@ namespace Showdown.Game
             });
         }
 
-        /// <summary>Giriş ekranının arkasında başlangıç karesinde bekleyen altı goril.</summary>
+        /// <summary>Giriş ekranının arkasında başlangıç karesinde bekleyen altı karakter.</summary>
         void ShowTitleScene()
         {
             for (int i = 0; i < Texts.Characters.Length; i++)

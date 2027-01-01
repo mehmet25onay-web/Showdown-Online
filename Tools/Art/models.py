@@ -12,6 +12,7 @@ import sys
 import bpy
 
 import kit
+from characters import CHARACTERS
 from kit import ball, blob, box, cyl, extrude, join, ring, suit_points, sweep
 
 
@@ -332,122 +333,7 @@ def lamp():
     return join(p, "Lamp")
 
 
-# ------------------------------------------------------------------ Geçici goriller
-
-FACE = dict(brow=(0, -0.29, 1.70), muzzle=(0, -0.33, 1.53))
-
-
-def tufts(points, r, length, tilt=0.0):
-    out = []
-    for x, y, z, rx, ry in points:
-        out.append(cyl(r, length, (x, y, z), "fur_white", r2=r * 0.25, rot=(rx, ry, 0), seg=8))
-    return out
-
-
-def gorilla(name, fur, skin, torso, sleeve, legs, extras):
-    """Parçalar ayrı nesnelerdir; Unity'deki PawnAnimator bunları eklem noktalarından oynatır."""
-    body = [ball((0.36, 0.28, 0.24), (0, 0, 0.62), torso), ball((0.44, 0.36, 0.32), (0, -0.03, 0.86), torso), ball((0.5, 0.34, 0.3), (0, 0, 1.12), torso), ball((0.24, 0.22, 0.2), (0, 0.04, 1.33), torso)]
-    body += [ball(0.2, (sx * 0.4, 0, 1.2), torso) for sx in (-1, 1)]
-    torso_obj = blob(body, torso, 0.03, 3000)
-    waist = blob([ball((0.385, 0.31, 0.15), (0, 0, 0.58), legs)], legs, 0.03, 500)
-    chest = [ball((0.17, 0.1, 0.17), (0, -0.29, 1.2), fur, seg=12)]
-    head = [ball((0.27, 0.28, 0.28), (0, -0.06, 1.63), fur), ball((0.23, 0.2, 0.17), (0, 0.02, 1.8), fur), ball((0.3, 0.2, 0.2), (0, -0.06, 1.53), fur)]
-    head_fur = blob(head, fur, 0.022, 2200, rough=0.03)
-    face = [ball((0.21, 0.1, 0.06), FACE["brow"], skin), ball((0.19, 0.14, 0.13), FACE["muzzle"], skin), ball((0.19, 0.1, 0.15), (0, -0.265, 1.62), skin), ball((0.12, 0.08, 0.06), (0, -0.4, 1.485), skin)]
-    face += [ball((0.05, 0.03, 0.08), (sx * 0.285, -0.05, 1.62), skin) for sx in (-1, 1)]
-    face_obj = blob(face, skin, 0.016, 1800)
-    detail = [ball(0.047, (sx * 0.092, -0.332, 1.628), "eye_white", seg=16) for sx in (-1, 1)]
-    detail += [ball(0.033, (sx * 0.089, -0.352, 1.624), "eye_iris", seg=12) for sx in (-1, 1)] + [ball(0.019, (sx * 0.088, -0.371, 1.622), "ink", seg=8) for sx in (-1, 1)]
-    detail += [ball((0.022, 0.02, 0.016), (sx * 0.045, -0.462, 1.565), "ink", seg=8) for sx in (-1, 1)]
-    detail += [ball((0.095, 0.035, 0.03), (sx * 0.1, -0.375, 1.685), fur, rot=(0, -sx * 20, sx * 12), seg=14) for sx in (-1, 1)]  # çatık kaşlar
-    detail += [ball((0.1, 0.03, 0.008), (0, -0.447, 1.49), "ink", seg=12)] + [ball((0.035, 0.02, 0.007), (sx * 0.105, -0.425, 1.476), "ink", rot=(0, sx * 38, 0), seg=8) for sx in (-1, 1)]
-    head_extra, body_extra = extras()
-    parts = [join([torso_obj, waist] + chest + body_extra, "Body", (0, 0, 0.55)), join([head_fur, face_obj] + detail + head_extra, "Head", (0, 0, 1.4))]
-
-    for side, sx in (("L", 1), ("R", -1)):
-        upper = blob([ball((0.17, 0.18, 0.2), (sx * 0.52, 0, 1.18), sleeve), ball((0.155, 0.165, 0.25), (sx * 0.58, 0, 0.98), sleeve)], sleeve, 0.026, 900)
-        fore = blob([ball((0.15, 0.16, 0.25), (sx * 0.62, -0.05, 0.7), fur), ball((0.12, 0.12, 0.12), (sx * 0.62, -0.08, 0.5), fur)], fur, 0.024, 1000, rough=0.025)
-        hand = blob([ball((0.11, 0.12, 0.1), (sx * 0.62, -0.1, 0.42), skin)] + [ball((0.036, 0.045, 0.07), (sx * (0.55 + 0.047 * i), -0.13, 0.34), skin, seg=10) for i in range(4)] + [ball((0.04, 0.05, 0.05), (sx * 0.53, -0.17, 0.42), skin, seg=10)], skin, 0.018, 700)
-        parts.append(join([upper, fore, hand], f"Arm{side}", (sx * 0.5, 0, 1.2)))
-        leg = blob([ball((0.17, 0.19, 0.24), (sx * 0.2, 0, 0.42), legs), ball((0.14, 0.15, 0.2), (sx * 0.21, 0, 0.22), legs)], legs, 0.026, 800)
-        foot = blob([ball((0.13, 0.22, 0.09), (sx * 0.22, -0.09, 0.08), skin)] + [ball((0.035, 0.06, 0.04), (sx * (0.14 + 0.05 * i), -0.29, 0.05), skin, seg=10) for i in range(4)], skin, 0.02, 600)
-        parts.append(join([leg, foot], f"Leg{side}", (sx * 0.2, 0, 0.55)))
-    return parts
-
-
-def beard(fur, length, wide=0.24, y=-0.3):
-    pts = [ball((wide, 0.11, 0.1), (0, y + 0.02, 1.45), fur)]
-    for i in range(9):
-        t = (i - 4) / 4
-        pts.append(cyl(0.075, length * (1 - 0.35 * t * t), (t * wide * 0.9, y + 0.06 * t * t, 1.45), fur, r2=0.02, rot=(168, -t * 14, 0), seg=10))
-    return blob(pts, fur, 0.016, 1300, rough=0.02)
-
-
-def lapels(mat):
-    return [extrude([(0, 0), (0.17, 0.33), (0.05, 0.38), (-0.02, 0.1)] if sx > 0 else [(0, 0), (0.02, 0.1), (-0.05, 0.38), (-0.17, 0.33)], 0.03, (sx * 0.05, -0.335, 0.97), mat, rot=(78, 0, 0), r=0.008) for sx in (1, -1)]
-
-
-def rocker():
-    hair = [ball((0.2, 0.26, 0.12), (0, -0.08, 1.93), "fur_brown"), ball((0.17, 0.14, 0.13), (0, -0.26, 1.96), "fur_brown"), ball((0.26, 0.15, 0.3), (0, 0.16, 1.68), "fur_brown")]
-    chain = [ring(0.03, 0.009, (0.15 * math.cos(a) * 1.2, -0.36 - 0.02 * math.sin(a), 1.17 + 0.13 * math.sin(a)), "steel", rot=(90, 40 * (i % 2), 0), seg=10) for i, a in enumerate([math.radians(180 + 18 * k) for k in range(11)])]
-    zip_line = [box((0.02, 0.03, 0.42), (0, -0.4, 0.62), "steel", rot=(4, 0, 0), r=0)]
-    return [blob(hair, "fur_brown", 0.018, 1400, rough=0.03), beard("fur_brown", 0.2)], lapels("leather_black") + chain + zip_line
-
-
-def hawaii():
-    rnd = random.Random(3)
-    flowers = []
-    for i in range(34):
-        a, z = rnd.uniform(0, 6.28), rnd.uniform(0.68, 1.28)
-        rx = 0.44 if z < 1 else 0.5
-        k = math.sqrt(max(0.05, 1 - ((z - 0.98) / 0.5) ** 2))
-        pos = (rx * k * math.cos(a) * 1.0, 0.36 * k * math.sin(a) * 1.0 - 0.02, z)
-        mat = ("cloth_pink", "gem_club", "cloth_white")[i % 3]
-        flowers += [ball((0.05, 0.05, 0.05), (pos[0], pos[1], pos[2]), mat, seg=8)]
-    hat = [cyl(0.17, 0.42, (0, -0.02, 1.92), "cloth_yellow", r2=0.012, seg=28, rot=(4, 0, 0)), ball(0.045, (0, -0.05, 2.35), "cloth_pink", seg=10), ring(0.17, 0.018, (0, -0.02, 1.925), "cloth_pink", rot=(4, 0, 0))]
-    return hat, flowers
-
-
-def dede():
-    hair = [ball((0.29, 0.26, 0.2), (0, 0.04, 1.82), "fur_grey"), ball((0.31, 0.18, 0.32), (0, 0.12, 1.62), "fur_grey")]
-    tie = [extrude([(-0.045, 0), (0, -0.33), (0.045, 0), (0.03, 0.06), (-0.03, 0.06)][::-1], 0.03, (0, -0.4, 1.25), "cloth_red", rot=(84, 0, 0), r=0.006)]
-    shirt = [ball((0.13, 0.08, 0.2), (0, -0.31, 1.15), "cloth_white", seg=16)]
-    moustache = blob([cyl(0.05, 0.17, (0, -0.44, 1.53), "fur_grey", r2=0.012, rot=(100, sx * 74, 0), seg=8) for sx in (-1, 1)], "fur_grey", 0.012, 400)
-    return [blob(hair, "fur_grey", 0.02, 1400, rough=0.035), beard("fur_grey", 0.34, 0.27), moustache], lapels("cloth_navy") + shirt + tie
-
-
-def tuggo():
-    hair = [ball((0.3, 0.29, 0.2), (0, 0, 1.83), "fur_white"), ball((0.33, 0.2, 0.34), (0, 0.1, 1.6), "fur_white")] + tufts([(0.1 * i, -0.2, 1.92, 60, 18 * i) for i in (-2, -1, 0, 1, 2)], 0.06, 0.17)
-    patches = [box((0.17, 0.03, 0.15), (-0.22, -0.33, 1.02), "cloth_orange", rot=(12, 0, -28), r=0.01), box((0.15, 0.03, 0.16), (0.24, -0.33, 0.74), "cloth_orange", rot=(-14, 12, 30), r=0.01)]
-    buttons = [ball((0.022, 0.014, 0.022), (0, -0.395 + 0.03 * abs(i - 1), 0.72 + 0.13 * i), "gold", seg=10) for i in range(3)]
-    return [blob(hair, "fur_white", 0.02, 1500, rough=0.04), beard("fur_white", 0.24, 0.26)], patches + buttons
-
-
-def pilot():
-    cap = blob([ball((0.295, 0.3, 0.27), (0, 0.0, 1.74), "leather_brown"), ball((0.31, 0.22, 0.26), (0, 0.05, 1.58), "leather_brown")] + [ball((0.07, 0.12, 0.16), (sx * 0.29, -0.06, 1.55), "leather_brown") for sx in (-1, 1)], "leather_brown", 0.02, 1600)
-    goggles = [ring(0.31, 0.025, (0, 0.0, 1.86), "leather_black", rot=(-14, 0, 0), seg=36)]
-    for sx in (-1, 1):
-        goggles += [cyl(0.095, 0.08, (sx * 0.11, -0.27, 1.9), "brass", rot=(76, 0, 0), seg=24, r=0.01), cyl(0.075, 0.09, (sx * 0.11, -0.272, 1.9), "window_blue", rot=(76, 0, 0), seg=24)]
-    return [cap] + goggles, lapels("leather_brown") + [ball((0.2, 0.12, 0.09), (0, -0.2, 1.32), "cloth_white", seg=16)]
-
-
-def profesor():
-    hair = [ball((0.28, 0.28, 0.17), (0, 0.02, 1.86), "fur_orange"), ball((0.33, 0.19, 0.3), (0, 0.12, 1.65), "fur_orange")] + tufts([(0.09 * i, -0.12, 1.96, 30, 20 * i) for i in (-2, -1, 0, 1, 2)], 0.055, 0.16)
-    glasses = [ring(0.078, 0.01, (sx * 0.095, -0.4, 1.635), "steel", rot=(90, 0, 0), seg=28) for sx in (-1, 1)] + [box((0.05, 0.012, 0.012), (0, -0.405, 1.63), "steel", r=0)]
-    glasses += [box((0.012, 0.3, 0.012), (sx * 0.2, -0.25, 1.63), "steel", rot=(0, 0, sx * 12), r=0) for sx in (-1, 1)]
-    neck = [cyl(0.2, 0.14, (0, -0.06, 1.3), "cloth_olive", r2=0.18, seg=24, r=0.03)]
-    gear = [ring(0.055, 0.016, (0.25, -0.33, 1.14), "brass", rot=(78, 0, 18), seg=16)] + [box((0.025, 0.02, 0.03), (0.25 + 0.075 * math.cos(math.radians(a)), -0.335, 1.125 + 0.075 * math.sin(math.radians(a))), "brass", r=0) for a in range(0, 360, 45)]
-    return [blob(hair, "fur_orange", 0.02, 1400, rough=0.035), beard("fur_orange", 0.17, 0.26)] + glasses, lapels("cloth_olive") + neck + gear
-
-
-CHARACTERS = {
-    "Rocker": lambda: gorilla("Rocker", "fur_brown", "skin", "leather_black", "leather_black", "cloth_dark", rocker),
-    "Hawaii": lambda: gorilla("Hawaii", "fur_tan", "skin", "swap_shirt", "swap_shirt", "cloth_white", hawaii),
-    "Dede": lambda: gorilla("Dede", "fur_grey", "skin", "cloth_navy", "cloth_navy", "cloth_navy", dede),
-    "Tuggo": lambda: gorilla("Tuggo", "fur_white", "skin", "cloth_teal", "fur_white", "cloth_dark", tuggo),
-    "Pilot": lambda: gorilla("Pilot", "fur_black", "skin", "leather_brown", "leather_brown", "cloth_dark", pilot),
-    "Profesor": lambda: gorilla("Profesor", "fur_orange", "skin_dark", "cloth_olive", "cloth_olive", "wood_cloth", profesor),
-}
+# ------------------------------------------------------------------ Liste
 
 MODELS = {"Table": table, "Board": board, "Tile_Edge": lambda: tile(4.5, 3.0, "Tile_Edge"), "Tile_Corner": lambda: tile(4.5, 4.5, "Tile_Corner"), "SaleSign": sale_sign,
           "Prop_Start": start_prop, "Prop_Jail": jail_prop, "Prop_Police": police_prop, "Prop_Park": park_prop, "Prop_Draw1": lambda: draw_prop(1), "Prop_Draw2": lambda: draw_prop(2), "Prop_Spy": spy_prop, "Prop_Swap": swap_prop,

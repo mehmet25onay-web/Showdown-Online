@@ -7,43 +7,53 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: cloth_dark
-    second: {fileID: 2100000, guid: bcabc9b2186154d8aa5f96cf0e2611c8, type: 2}
+      name: toon_black
+    second: {fileID: 2100000, guid: cc1b451c22fcb3f2ea4d2d5a2fa5bee6, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: eye_iris
-    second: {fileID: 2100000, guid: 33442c11458dcf1c089021a88bf43103, type: 2}
+      name: toon_bone
+    second: {fileID: 2100000, guid: 4701dedcd5f12352083fdc3227559a50, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: eye_white
-    second: {fileID: 2100000, guid: ea91408340055f6c6104e6a364a04fdf, type: 2}
+      name: toon_brown
+    second: {fileID: 2100000, guid: 645a86838e7db5d5e3bcd526804ec56c, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: fur_brown
-    second: {fileID: 2100000, guid: f001453a708c396513608c9aa7339a4a, type: 2}
+      name: toon_denim
+    second: {fileID: 2100000, guid: 7a8161c354b4ab02d43fb573864b9cdd, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: ink
-    second: {fileID: 2100000, guid: 5548c60f166138e807afdb908cd688c2, type: 2}
+      name: toon_fur_brown
+    second: {fileID: 2100000, guid: 75639b276b28d5a99fc9277621d2025b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: leather_black
-    second: {fileID: 2100000, guid: bc9e0ac9ce30aaf2f84a5792957aef46, type: 2}
+      name: toon_gold
+    second: {fileID: 2100000, guid: 08f9a777677c6c4db4d7e443f3ea57ed, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: skin
-    second: {fileID: 2100000, guid: 7181d7aba3b6b9c5449c25f75d8100a1, type: 2}
+      name: toon_ink
+    second: {fileID: 2100000, guid: 83bebfa2a529ab4620d3bc05d5b0abb2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: steel
-    second: {fileID: 2100000, guid: d052dd8713a62f8e1dfaf27319bfb88f, type: 2}
+      name: toon_skin
+    second: {fileID: 2100000, guid: b93edc89876c418b520da598822b121d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: toon_steel
+    second: {fileID: 2100000, guid: 5a35378f8dda19aa340d0ef90a588844, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: toon_white
+    second: {fileID: 2100000, guid: b61f34feaf562eecb9728c4a33da4182, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

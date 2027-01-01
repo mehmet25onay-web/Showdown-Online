@@ -7,48 +7,43 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: cloth_dark
-    second: {fileID: 2100000, guid: bcabc9b2186154d8aa5f96cf0e2611c8, type: 2}
+      name: toon_bone
+    second: {fileID: 2100000, guid: 4701dedcd5f12352083fdc3227559a50, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: cloth_orange
-    second: {fileID: 2100000, guid: b0f24e064be0935d6ba7380b85e0b62d, type: 2}
+      name: toon_fur_white
+    second: {fileID: 2100000, guid: 6463fd4a09ee777488fd584d58174641, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: cloth_teal
-    second: {fileID: 2100000, guid: 0a20d48031763fb47fcf39f1b647b35d, type: 2}
+      name: toon_ink
+    second: {fileID: 2100000, guid: 83bebfa2a529ab4620d3bc05d5b0abb2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: eye_iris
-    second: {fileID: 2100000, guid: 33442c11458dcf1c089021a88bf43103, type: 2}
+      name: toon_orange
+    second: {fileID: 2100000, guid: 03f52c8f91b881730859d7d283dee470, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: eye_white
-    second: {fileID: 2100000, guid: ea91408340055f6c6104e6a364a04fdf, type: 2}
+      name: toon_skin_blue
+    second: {fileID: 2100000, guid: 95bb0874c1c79a38d8ee6fd66c3be277, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: fur_white
-    second: {fileID: 2100000, guid: aa91c01828f8e1efc7439a2f0694aef1, type: 2}
+      name: toon_teal
+    second: {fileID: 2100000, guid: dde183b44f76746ad27fdc2e52edf881, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: gold
-    second: {fileID: 2100000, guid: 4094382194e099bfb5a6b587f34fc924, type: 2}
+      name: toon_white
+    second: {fileID: 2100000, guid: b61f34feaf562eecb9728c4a33da4182, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: ink
-    second: {fileID: 2100000, guid: 5548c60f166138e807afdb908cd688c2, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: skin
-    second: {fileID: 2100000, guid: 7181d7aba3b6b9c5449c25f75d8100a1, type: 2}
+      name: toon_yellow
+    second: {fileID: 2100000, guid: 27db34c60e197b6bde9c3f6339b2dc22, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -176,12 +176,12 @@ def build(data):
         print("bulunamayan parça:", skipped)
 
 
-def tonemap(img):
-    """URP'nin ACES eğrisi (Hill yaklaşımı) ve hafif ışıma, kontrast, doygunluk."""
+def tonemap(img, flat=False):
+    """URP'nin ACES eğrisi (Hill yaklaşımı) ve hafif ışıma, kontrast, doygunluk. flat: ışıma ve köşe karartması yok."""
     p = LOOK["post"]
     img = img * 2 ** p["exposure"]
     glow = np.maximum(img - p["bloom_threshold"], 0)
-    for size in (4, 12, 36):
+    for size in () if flat else (4, 12, 36):
         k = np.exp(-np.arange(-size * 2, size * 2 + 1) ** 2 / (2 * size ** 2))
         k /= k.sum()
         b = np.apply_along_axis(lambda r: np.convolve(r, k, "same"), 0, np.minimum(glow, 20))
@@ -195,6 +195,8 @@ def tonemap(img):
     x = img @ a.T
     x = (x * (x + 0.0245786) - 0.000090537) / (x * (0.983729 * x + 0.4329510) + 0.238081)
     x = np.clip(x @ b.T, 0, 1)
+    if flat:
+        return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.maximum(x, 1e-9) ** (1 / 2.4) - 0.055)
     h, w = x.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w]
     d = np.hypot((xx / w - 0.5) * 2 * p["vignette"] * 1.5, (yy / h - 0.5) * 2 * p["vignette"] * 1.5)
@@ -222,6 +224,8 @@ def main(src, dst, width=960, samples=24):
     cam.data.clip_end = 500
     s.collection.objects.link(cam)
     s.camera = cam
+    rx, ry = math.radians(LOOK["sun"]["euler"][0]), math.radians(LOOK["sun"]["euler"][1])
+    kit.aim_toon(cam, -b3((math.sin(ry) * math.cos(rx), -math.sin(rx), math.cos(ry) * math.cos(rx))))
     s.render.image_settings.file_format = "OPEN_EXR"
     exr = str(Path(dst).with_suffix(".exr"))
     s.render.filepath = exr

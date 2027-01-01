@@ -3,8 +3,8 @@ import json
 import math
 import pathlib
 
+import bpy  # bmesh ve mathutils bundan sonra bulunur
 import bmesh
-import bpy
 from mathutils import Matrix, Vector
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -13,6 +13,7 @@ SPEC = {k: v for k, v in json.loads((ROOT / "Tools/Art/materials.json").read_tex
 
 
 def reset():
+    _toon_lights.clear()
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
@@ -29,6 +30,8 @@ def material(name):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    if "shade" in s:
+        return toon_nodes(mat, s)
     bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
     base = (*linear(s["color"]), 1)
     bsdf.inputs["Base Color"].default_value = base
@@ -54,6 +57,61 @@ def material(name):
         links.new(nrm.outputs["Color"], nmap.inputs["Color"])
         links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
+
+
+TOON = json.loads((ROOT / "Tools/Art/look.json").read_text())["toon"]
+_toon_lights = []
+
+
+def toon_nodes(mat, s):
+    """Assets/Showdown/Art/Shaders/Toon.shader ile aynı hesap: iki ton, ışık yönü kameraya göre."""
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    n.clear()
+    geo, light, dot, hide, add, step, mix, emit, out = (n.new("ShaderNode" + k) for k in (
+        "NewGeometry", "CombineXYZ", "VectorMath", "VertexColor", "Math", "MapRange", "Mix", "Emission", "OutputMaterial"))
+    dot.operation = "DOT_PRODUCT"
+    l.new(geo.outputs["Normal"], dot.inputs[0])
+    l.new(light.outputs[0], dot.inputs[1])
+    # ton = N.L + (açıklık - 1) * gölge
+    add.operation = "MULTIPLY_ADD"
+    sep = n.new("ShaderNodeSeparateColor")
+    l.new(hide.outputs["Color"], sep.inputs[0])
+    l.new(sep.outputs[0], add.inputs[0])
+    add.inputs[1].default_value = TOON["crease"]
+    shift = n.new("ShaderNodeMath")
+    shift.inputs[1].default_value = -TOON["crease"]
+    l.new(dot.outputs["Value"], shift.inputs[0])
+    l.new(shift.outputs[0], add.inputs[2])
+    step.inputs["From Min"].default_value = TOON["edge"] - TOON["soft"]
+    step.inputs["From Max"].default_value = TOON["edge"] + TOON["soft"]
+    l.new(add.outputs[0], step.inputs["Value"])
+    mix.data_type = "RGBA"
+    l.new(step.outputs[0], mix.inputs["Factor"])
+    mix.inputs["A"].default_value = (*linear(s["shade"]), 1)
+    mix.inputs["B"].default_value = (*linear(s["color"]), 1)
+    l.new(mix.outputs["Result"], emit.inputs["Color"])
+    emit.inputs["Strength"].default_value = TOON["level"]
+    l.new(emit.outputs[0], out.inputs["Surface"])
+    mat.use_backface_culling = True
+    # Cycles arka yüzleri gizlemez; ters kontur kabuğu için elle saydamlaştır.
+    clear, cull = n.new("ShaderNodeBsdfTransparent"), n.new("ShaderNodeMixShader")
+    l.new(geo.outputs["Backfacing"], cull.inputs["Fac"])
+    l.new(emit.outputs[0], cull.inputs[1])
+    l.new(clear.outputs[0], cull.inputs[2])
+    l.new(cull.outputs[0], out.inputs["Surface"])
+    _toon_lights.append(light)
+    return mat
+
+
+def aim_toon(camera, sun):
+    """camera: Blender kamera nesnesi, sun: güneşe doğru birim vektör."""
+    m = camera.matrix_world.to_3x3()
+    right, up, back = m.col[0], m.col[1], m.col[2]
+    k = TOON["from_view"]
+    d = (Vector(sun) * TOON["sun"] + right * k[0] + up * k[1] + back * k[2]).normalized()
+    for node in _toon_lights:
+        for i in range(3):
+            node.inputs[i].default_value = d[i]
 
 
 def box_uv(obj):
@@ -226,7 +284,7 @@ def join(objs, name, origin=(0, 0, 0), uv=True):
 
 
 def blob(objs, mat, voxel=0.03, tris=2500, rough=0.0, name="blob"):
-    """Şekilleri tek organik yüzeyde birleştirir (goril gövdesi, saç, sakal)."""
+    """Şekilleri tek organik yüzeyde birleştirir (ağaç, saç)."""
     obj = join(objs, name, uv=False)
     obj.data.materials.clear()
     m = obj.modifiers.new("r", "REMESH")
@@ -273,5 +331,5 @@ def export(objs, name):
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.fbx(filepath=str(out / f"{name}.fbx"), use_selection=True, object_types={"MESH"},
                              apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", bake_space_transform=True,
-                             mesh_smooth_type="OFF", use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode="STRIP")
+                             mesh_smooth_type="OFF", use_tspace=False, colors_type="LINEAR", add_leaf_bones=False, bake_anim=False, path_mode="STRIP")
     return {"size": [round(x, 3) for x in hi - lo], "tris": tris}

@@ -7,58 +7,73 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: brass
-    second: {fileID: 2100000, guid: 0c5fedd4ae80e4aa0005f67c5957fc03, type: 2}
+      name: toon_black
+    second: {fileID: 2100000, guid: cc1b451c22fcb3f2ea4d2d5a2fa5bee6, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: cloth_dark
-    second: {fileID: 2100000, guid: bcabc9b2186154d8aa5f96cf0e2611c8, type: 2}
+      name: toon_bone
+    second: {fileID: 2100000, guid: 4701dedcd5f12352083fdc3227559a50, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: cloth_white
-    second: {fileID: 2100000, guid: 88c0e6e199606b8b90841913126f71e4, type: 2}
+      name: toon_brown
+    second: {fileID: 2100000, guid: 645a86838e7db5d5e3bcd526804ec56c, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: eye_iris
-    second: {fileID: 2100000, guid: 33442c11458dcf1c089021a88bf43103, type: 2}
+      name: toon_cream
+    second: {fileID: 2100000, guid: e9b386351ecc728e471a27bcea85edb9, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: eye_white
-    second: {fileID: 2100000, guid: ea91408340055f6c6104e6a364a04fdf, type: 2}
+      name: toon_fur_dark
+    second: {fileID: 2100000, guid: 618afeaa26e56c9083adf1d7d04194f5, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: fur_black
-    second: {fileID: 2100000, guid: 25844250c1ae5a4f97e86b06a83b1dc8, type: 2}
+      name: toon_glass
+    second: {fileID: 2100000, guid: f3cf1b59e35ae440d2f683f80432f566, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: ink
-    second: {fileID: 2100000, guid: 5548c60f166138e807afdb908cd688c2, type: 2}
+      name: toon_gold
+    second: {fileID: 2100000, guid: 08f9a777677c6c4db4d7e443f3ea57ed, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: leather_black
-    second: {fileID: 2100000, guid: bc9e0ac9ce30aaf2f84a5792957aef46, type: 2}
+      name: toon_ink
+    second: {fileID: 2100000, guid: 83bebfa2a529ab4620d3bc05d5b0abb2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: leather_brown
-    second: {fileID: 2100000, guid: 201c7e79d20dd1ab1337df8b9e4885e2, type: 2}
+      name: toon_leather
+    second: {fileID: 2100000, guid: 7359ab18e122e305f57818a8f6735850, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: skin
-    second: {fileID: 2100000, guid: 7181d7aba3b6b9c5449c25f75d8100a1, type: 2}
+      name: toon_olive
+    second: {fileID: 2100000, guid: 775c3300369738547a80208b0c52b6e7, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: window_blue
-    second: {fileID: 2100000, guid: bbf580102d341bdea8be75bc0c5adc55, type: 2}
+      name: toon_orange
+    second: {fileID: 2100000, guid: 03f52c8f91b881730859d7d283dee470, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: toon_red
+    second: {fileID: 2100000, guid: 3c3b0dfac346006dd514bb7977de1ddd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: toon_skin
+    second: {fileID: 2100000, guid: b93edc89876c418b520da598822b121d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: toon_white
+    second: {fileID: 2100000, guid: b61f34feaf562eecb9728c4a33da4182, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -95,10 +95,6 @@ def main():
     save("stone", np.dstack([0.72 + 0.28 * stone] * 3), 512)
     save("stone_n", normal_map(stone, 5.0), 512)
 
-    fur = np.clip(0.6 * noise(120, 150, 16) + 0.4 * noise(121, 260, 30), 0, 1)
-    fur = (fur - fur.min()) / (fur.max() - fur.min())
-    save("fur", np.dstack([0.45 + 0.55 * fur] * 3), 512)
-    save("fur_n", normal_map(fur, 6.0), 512)
 
     weave = 0.5 + 0.25 * np.sin(X * 2 * np.pi * 128) + 0.25 * np.sin(Y * 2 * np.pi * 128)
     save("cloth", np.dstack([0.82 + 0.18 * weave * (0.7 + 0.3 * blotch)] * 3), 512)

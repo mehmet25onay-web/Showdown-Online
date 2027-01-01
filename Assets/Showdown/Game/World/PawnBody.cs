@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Showdown.Game
 {
     /// <summary>
-    /// Piyonun eklemlerini kodla oynatır. İki tür modelle çalışır: parçaları ayrı geçici goriller
-    /// (Body, Head, ArmL...) ve kemikli insansı modeller (Meshy, Mixamo). Kemiksiz tek parça
+    /// Piyonun eklemlerini kodla oynatır. İki tür modelle çalışır: parçaları ayrı çizgi film karakterleri (Tools/Art/characters.py;
+    /// Body, Head, ArmL...) ve kemikli insansı modeller (Meshy, Mixamo). Kemiksiz tek parça
     /// modelde yalnızca zıplama ve eğilme görünür.
     /// </summary>
     public sealed class PawnBody
@@ -148,7 +148,7 @@ namespace Showdown.Game
 
             // Pozitif x eğimi öne bakar; uzuvlarda negatif x öne savurur.
             _body?.Pose(5 * _walk + 13 * _sad + breath * 1.1f * still, swing * 7, breath * 1.4f * still * (1 - _sad));
-            _head?.Pose(-3 * _walk + 26 * _sad - 12 * _cheer + breath * 1.5f * still, Mathf.Sin(_time * 0.55f) * 13 * still * (1 - _sad), 0);
+            _head?.Pose(-3 * _walk + 13 * _sad - 12 * _cheer + breath * 1.5f * still, Mathf.Sin(_time * 0.55f) * 13 * still * (1 - _sad), 0);
             _legL?.Pose(-swing * 34 - hop * 14, 0, 0);
             _legR?.Pose(swing * 34 - hop * 14, 0, 0);
             _shinL?.Pose(Mathf.Max(0, -swing) * 46 + hop * 24, 0, 0);

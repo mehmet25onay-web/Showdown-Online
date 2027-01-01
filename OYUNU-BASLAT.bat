@@ -2,12 +2,10 @@
 rem Showdown baslatici: projeyi indirir, Unity 6.3'u bulur ve oyunu acar.
 rem Asil islem asagidaki PowerShell bolumunde; Not Defteri ile acip okuyabilirsin.
 title Showdown
+rem Tek satirda bitiyor: guncelleme bu dosyayi da yenileyebilir, sonrasi okunmamali.
 chcp 65001 >nul
 set "SHOWDOWN_SELF=%~f0"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-Expression ((Get-Content -LiteralPath $env:SHOWDOWN_SELF -Raw -Encoding UTF8) -split '#=== POWERSHELL ===')[-1]"
-echo.
-pause
-exit /b
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-Expression ((Get-Content -LiteralPath $env:SHOWDOWN_SELF -Raw -Encoding UTF8) -split '#=== POWERSHELL ===')[-1]" & echo. & pause & exit /b
 #=== POWERSHELL ===
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -81,9 +79,7 @@ try {
     Yaz '=== SHOWDOWN ===' 'Yellow'
     $proje = Proje-Bul
     if (-not (Test-Path -LiteralPath (Join-Path $proje 'Assets/Showdown'))) { Proje-Indir $proje }
-    elseif ($proje -ne (Split-Path -Parent $env:SHOWDOWN_SELF)) {
-        if (Sor 'Proje zaten var. En yeni sürüm indirilsin mi? Eklediğin dosyalar kalır, benim dosyalarımda yaptığın değişiklikler silinir') { Proje-Indir $proje }
-    }
+    elseif (Sor 'Proje zaten var. En yeni sürüm indirilsin mi? Önce Unity''yi kapat. Eklediğin dosyalar kalır, oyunun kendi dosyalarında yaptığın değişiklikler silinir') { Proje-Indir $proje }
     Yaz "Proje: $proje"
 
     $unity = Unity-Bul

@@ -52,5 +52,17 @@
   "exposure": 0.45,
   "contrast": 0,
   "saturation": 6
+ },
+ "toon": {
+  "level": 1.22,
+  "edge": 0.12,
+  "soft": 0.02,
+  "crease": 1.1,
+  "sun": 0.45,
+  "from_view": [
+   -0.5,
+   0.55,
+   0.55
+  ]
  }
 }

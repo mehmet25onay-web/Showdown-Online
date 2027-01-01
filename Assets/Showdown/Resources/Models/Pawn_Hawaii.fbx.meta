@@ -7,53 +7,58 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: cloth_pink
-    second: {fileID: 2100000, guid: 9df34cae11187f87f4d9e276e55597a1, type: 2}
+      name: toon_bone
+    second: {fileID: 2100000, guid: 4701dedcd5f12352083fdc3227559a50, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: cloth_white
-    second: {fileID: 2100000, guid: 88c0e6e199606b8b90841913126f71e4, type: 2}
+      name: toon_fur_tan
+    second: {fileID: 2100000, guid: 2ec78bbd2701d5b0a0de917182012310, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: cloth_yellow
-    second: {fileID: 2100000, guid: 57e0681ddace01530beb42ee3c0ffd6e, type: 2}
+      name: toon_green
+    second: {fileID: 2100000, guid: bb52a72a0df1efd3eaa817e54cc5e86e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: eye_iris
-    second: {fileID: 2100000, guid: 33442c11458dcf1c089021a88bf43103, type: 2}
+      name: toon_ink
+    second: {fileID: 2100000, guid: 83bebfa2a529ab4620d3bc05d5b0abb2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: eye_white
-    second: {fileID: 2100000, guid: ea91408340055f6c6104e6a364a04fdf, type: 2}
+      name: toon_pink
+    second: {fileID: 2100000, guid: 0e3634a8e2b6fd5c7d9c575e7f0c8c96, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: fur_tan
-    second: {fileID: 2100000, guid: 79dbe2fd79c4f3568c9bfc59a7588957, type: 2}
+      name: toon_red
+    second: {fileID: 2100000, guid: 3c3b0dfac346006dd514bb7977de1ddd, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: gem_club
-    second: {fileID: 2100000, guid: 9deaf82aa51d0660980f50cb2fc79f86, type: 2}
+      name: toon_skin_orange
+    second: {fileID: 2100000, guid: cbc95035664041df69f2ca8c4416a3b4, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: ink
-    second: {fileID: 2100000, guid: 5548c60f166138e807afdb908cd688c2, type: 2}
+      name: toon_sky
+    second: {fileID: 2100000, guid: e8bcf3e21957ac2b6cf9dd6aeca477e3, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: skin
-    second: {fileID: 2100000, guid: 7181d7aba3b6b9c5449c25f75d8100a1, type: 2}
+      name: toon_teal
+    second: {fileID: 2100000, guid: dde183b44f76746ad27fdc2e52edf881, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: swap_shirt
-    second: {fileID: 2100000, guid: f09e1a4b38dc3746c99bb69fba9b7612, type: 2}
+      name: toon_white
+    second: {fileID: 2100000, guid: b61f34feaf562eecb9728c4a33da4182, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: toon_yellow
+    second: {fileID: 2100000, guid: 27db34c60e197b6bde9c3f6339b2dc22, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

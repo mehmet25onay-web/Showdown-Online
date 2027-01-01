@@ -134,11 +134,53 @@ Material:
     path.write_text(text)
 
 
+def toon_material(path, m):
+    """Showdown/Toon gölgelendiricisi; ortak değerler look.json'dan."""
+    k = LOOK["toon"]
+    floats = {"_Crease": k["crease"], "_Edge": k["edge"], "_Level": k["level"], "_Soft": k["soft"], "_Sun": k["sun"]}
+    x, y, z = k["from_view"]
+    path.write_text(HEADER + f"""--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {NONE}
+  m_PrefabInstance: {NONE}
+  m_PrefabAsset: {NONE}
+  m_Name: {path.stem}
+  m_Shader: {{fileID: 4800000, guid: {guid(GAME / 'Art/Shaders/Toon.shader')}, type: 3}}
+  m_Parent: {NONE}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {{}}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+{''.join(f'    - {n}: {v}' + chr(10) for n, v in floats.items())}    m_Colors:
+    - _BaseColor: {color(rgb(m["color"]))}
+    - _FromView: {{r: {x}, g: {y}, b: {z}, a: 0}}
+    - _ShadeColor: {color(rgb(m["shade"]))}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+""")
+
+
 def materials():
     folder = GAME / "Art/Materials"
     tex = GAME / "Art/Textures"
     for name, m in json.loads((ROOT / "Tools/Art/materials.json").read_text()).items():
         if name.startswith("_"):
+            continue
+        if "shade" in m:
+            toon_material(folder / f"{name}.mat", m)
             continue
         t = m.get("tex")
         # Doku kaplaması modelin UV'sinde zaten metreye göre ölçekli.
@@ -655,6 +697,8 @@ def importer(path):
         return "NativeFormatImporter:\n  externalObjects: {}\n  mainObjectFileID: 2100000\n" + TAIL
     if kind == ".asset":
         return "NativeFormatImporter:\n  externalObjects: {}\n  mainObjectFileID: 11400000\n" + TAIL
+    if kind == ".shader":
+        return "ShaderImporter:\n  externalObjects: {}\n  defaultTextures: []\n  nonModifiableTextures: []\n  preprocessorOverride: 0\n" + TAIL
     if kind in (".txt", ".json", ".md"):
         return "TextScriptImporter:\n  externalObjects: {}\n" + TAIL
     if kind in (".wav", ".mp3"):

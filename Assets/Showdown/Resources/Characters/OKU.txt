@@ -1,5 +1,7 @@
-Kendi karakter modellerini buraya koy. Dosya adı karakterin adıyla aynı olmalı:
+Oyunun kendi karakterleri Resources/Models/Pawn_*.fbx dosyalarında. Bu klasör boş kalabilir.
+
+Başka bir model kullanmak istersen buraya koy. Dosya adı karakterin adıyla aynı olmalı:
 
   Rocker.fbx  Hawaii.fbx  Dede.fbx  Tuggo.fbx  Pilot.fbx  Profesor.fbx
 
-Dosya konunca oyun geçici goril yerine onu kullanır. Yapılışı: Docs/KARAKTERLER.md
+Dosya konunca oyun kendi karakteri yerine onu kullanır. Yapılışı: Docs/KARAKTERLER.md

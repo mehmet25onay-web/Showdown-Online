@@ -4,11 +4,13 @@ Dev bir poker masasında geçen arsa, kart ve blöf oyunu. HTML sürümünün Un
 
 ![Arsa satın alma](Docs/Onizleme/arsa.jpg)
 
+![Karakterler](Docs/Onizleme/karakterler.jpg)
+
 > Görüntüler oyunun gerçek kodu ve modelleriyle Blender'da çizilmiş önizlemelerdir, Unity ekran görüntüsü değildir.
 
 ## Açmak
 
-**Kolay yol (Windows):** [`OYUNU-BASLAT.bat`](OYUNU-BASLAT.bat) dosyasına çift tıkla. Projeyi indirir, Unity 6.3'ü bulur (yoksa sorup kurar) ve oyunu başlatır. Unity Hub'da oturum açmış olman gerekir.
+**Kolay yol (Windows):** [`OYUNU-BASLAT.bat`](OYUNU-BASLAT.bat) dosyasına çift tıkla. Projeyi indirir, Unity 6.3'ü bulur (yoksa sorup kurar) ve oyunu başlatır. Oyunu güncellemek için de aynı dosyayı kullan: Unity'yi kapat, çift tıkla, "En yeni sürüm indirilsin mi?" sorusuna `E` yaz. Unity Hub'da oturum açmış olman gerekir.
 
 **Elle:**
 
@@ -35,7 +37,7 @@ Bir şey ters giderse: üst menüden **Showdown > Projeyi Denetle**. Rapor panoy
 
 ## Diğer belgeler
 
-- [Karakterlerini 3D yapmak](Docs/KARAKTERLER.md)
+- [Karakterler ve onları değiştirmek](Docs/KARAKTERLER.md)
 - [HTML sürümünden farklar ve açık kural soruları](Docs/KURALLAR.md)
 
 ## Klasörler
